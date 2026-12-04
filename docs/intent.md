@@ -47,7 +47,8 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 - The technology in `docs/TECH_STACK.md`.
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
-- One documented command resets the data to the sample data, to start again from scratch.
+- One documented command resets the data to the sample data, to start again from scratch. It asks first if the data has changed since it was last reset, so real work isn't wiped by mistake.
+- Another documented command empties the data, so the salesperson can start using Accountable for real.
 - Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Success criteria
