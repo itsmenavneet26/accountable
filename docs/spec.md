@@ -197,12 +197,23 @@ Tables load the whole list once and search and sort in the browser. With the exp
 
 All screens follow the brand skill: sidebar 240 px, page header with title, description and one primary button on the right, 32 px page padding, 24 px gaps between panels and inside panels, tokens only.
 
-- **Dashboard** (header action: "Add deal"). 12-column grid. Row 1: the key figures in one panel, with revenue won as the Big figure on the left and the other four smaller beside it, not as identical stat cards. Row 2: revenue won line chart (8 columns, Sea Green line with a fading area fill) and deals won and lost bar chart (4 columns, Sea Green and Coral). Row 3: pipeline funnel (6 columns, horizontal bars in stage colors with the dollar value at the end of each bar) and follow-ups (6 columns). Row 4: recent activity (12 columns). Each panel has a section heading and a one-line description.
+- **Dashboard** (header action: "Add deal"), as in mockup B. 12-column grid. Row 1: one hero panel across all 12 columns. Its left third has the "Revenue won" heading and description, revenue won for the last 12 months as the Big figure, the change on the 12 months before in `--primary-ink`, and below a hairline, the other four figures in a 2 by 2 grid (open pipeline, expected revenue, deals won, overdue follow-ups in `--alert-ink`). Its right two thirds hold the revenue won line chart (Sea Green line with a fading area fill, the latest full month's value labelled). Row 2: the sales funnel (7 columns), drawn as centred bars that narrow stage by stage in the stage colors, each labelled with its stage, its value and its share of the stage before ("86% of New"), and the deals won and lost bar chart (5 columns, Sea Green and Coral, legend top right). Row 3: follow-ups (6 columns) and recent activity (6 columns). Each panel has a section heading and a one-line description.
 - **Organizations, Contacts, Deals** (header action: "Add organization" / "Add contact" / "Add deal"). One panel with a toolbar (search, plus the status filter on Contacts) and the table. Row actions are ghost icon buttons with tooltips.
 - **Record pages** (header action: "Log activity" on contacts and deals, "Add contact" on organizations). A details panel (4 columns) with Edit and Delete as secondary and ghost buttons, and the related tables and timeline (8 columns).
-- **Pipeline** (header action: "Add deal"). The board totals sit under the page title as the description line, in JetBrains Mono for the figures. Six columns side by side, scrolling sideways inside the board if the window is narrow. Cards follow the brand's pipeline card spec.
+- **Pipeline** (header action: "Add deal"), as in mockup B. Under the page header, a summary panel shows open pipeline and expected revenue in JetBrains Mono, beside a bar split by the open value in each open stage, in stage colors, with each stage's name and share lined up under its segment. Below it the board: six columns, the four open stages wider and Won and Lost narrower, scrolling sideways inside the board if the window is narrow. Each column sits on `--surface-sunken` with its stage name, a count badge in the stage color, and its total and expected values on separate lines. Open-stage cards follow the brand's pipeline card spec and add the probability beside the value and a thin probability bar in the stage color. Won and Lost cards are compact, one line with the name and the value, and can still be dragged. The drop slot is a `--divider` block, since the column is already sunken. Every column ends with "Add deal".
 - **Dialogs**: the add and edit forms, Log activity, and delete confirmation, all 480 px wide.
 - **Stage and status badges** use the brand colors in every place: tables, cards, record pages, dashboard.
+
+### Chosen mockup
+
+The user chose mockup B, Focus (`docs/mockups/b-focus/`), on 4 Dec 2026, over A, Ledger and C, Desk. The build follows its dashboard and pipeline screenshots, and the Dashboard and Pipeline entries above describe it. The other screens take their look from the same mockup: the same sidebar, page header, panels, badges and type.
+
+What B brings:
+
+- The dashboard leads with revenue won: the headline figure and its line chart share one panel, so the most important number is the biggest thing on the screen.
+- The funnel reads as a funnel, with the share that carries on to each stage.
+- The pipeline shows at a glance where the open value sits, and each card shows its probability as well as its value.
+- Won and Lost take less room than the open stages, which are where the work is.
 
 ### Formatting
 
