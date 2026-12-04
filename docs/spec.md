@@ -28,7 +28,7 @@ Numbered so tests and status updates can point at them.
 - **R2** The app opens on the Dashboard. A left sidebar links to Dashboard, Organizations, Contacts, Deals and Pipeline.
 - **R3** Every change is saved to the database at once and is still there after a browser refresh and after a restart.
 - **R4** When the database file doesn't exist, the backend creates it and fills it with the sample data.
-- **R5** `npm run seed` resets the database to the sample data. If anything has changed since the last seed, it first asks "This replaces your data with the sample data. Type yes to continue."; `npm run seed -- --yes` skips the question (concern 2).
+- **R5** `npm run seed` resets the database to the sample data. If anything has changed since the last seed, it first asks "This replaces your data with the sample data. Type yes to continue."; `npm run seed -- --yes` skips the question. When there's no terminal to answer in, it stops and says to run it with `--yes` instead of waiting (concern 2).
 - **R5a** `npm run reset:empty` empties the database, after the same kind of confirmation, so real use can start from nothing. The app works with no records: every screen shows its empty state.
 - **R6** `npm test` runs the frontend unit tests, the backend unit tests and the end-to-end tests, using a separate database, and fails if any test fails.
 - **R7** Light mode only, laid out for laptop and desktop screens (1280 px wide and up).
@@ -78,7 +78,7 @@ Numbered so tests and status updates can point at them.
 
 ### Dashboard
 
-- **R50 Key figures**, in one row: revenue won in the last 12 months (the headline, biggest on the screen), open pipeline value, expected revenue of the open pipeline, deals won in the last 12 months, and the number of overdue follow-ups.
+- **R50 Key figures**, together in the dashboard's first panel (see "Screens"): revenue won in the last 12 months (the headline, biggest on the screen), open pipeline value, expected revenue of the open pipeline, deals won in the last 12 months, and the number of overdue follow-ups.
 - **R51 Line chart**: revenue won per month over the last 12 months, by actual close date.
 - **R52 Bar chart**: deals won and lost per month over the last 12 months.
 - **R53 Pipeline funnel**: value reaching each stage from New to Won (concern 8), in the stage colors.
@@ -106,30 +106,38 @@ browser ──► Vite dev server (frontend/, React + TypeScript)
 ```
 
 - The frontend calls the backend's JSON API through Vite's proxy, so there's one address to open.
-- The backend owns every rule: stage probabilities, stage-change entries, Won/Lost effects, positions, late and overdue, and dashboard figures. The frontend only displays and sends requests, so the rules are tested once, in pytest.
+- The backend owns every rule: stage probabilities, stage-change entries, Won/Lost effects, positions, late and overdue, and dashboard figures. The frontend displays and sends requests. Its one piece of logic is the pipeline's optimistic update, which moves the card and recalculates the totals at once and is then replaced by the server's reply, so the server's rules always win.
 - The database file lives in `data/` (git-ignored). Tests set `ACCOUNTABLE_DB` to their own file.
 
 ### Repository layout
 
+`docs/plan.md` lists every file and what it's for. In outline:
+
 ```
-package.json            npm scripts and the frontend workspace
+package.json            npm workspaces and scripts
 pyproject.toml, uv.lock
+scripts/run.mjs         runs the npm scripts the same way on Mac, Linux and Windows
 backend/
   accountable/
-    main.py             FastAPI app and routers
-    db.py               engine, tables (SQLAlchemy Core), create and seed on first start
-    rules.py            stage probabilities, late, overdue, stage moves
+    main.py             FastAPI app, routers, start-up seeding
+    config.py           database path (ACCOUNTABLE_DB)
+    db.py               tables (SQLAlchemy Core), create and seed a new database
+    rules.py            pure rules: stage probabilities, late, overdue, funnel, months
+    schemas.py          Pydantic request and response models
+    services/           stage changes and moves, deletes, timelines, dashboard
     routers/            organizations, contacts, deals, activities, pipeline, dashboard
-    seed.py             sample data and the seed command
+    seed.py             sample data, and the seed and empty commands
   tests/
 frontend/
   src/
     api/                typed fetch functions and TanStack Query hooks
-    components/         Table, Badge, Dialog, Form fields, Timeline, Toast, Sidebar
+    lib/                formatting, stages, board logic for the optimistic update
+    components/         layout, sidebar, table, badge, dialog, form fields, timeline, states
+    forms/              organization, contact, deal and activity forms
     pages/              Dashboard, Organizations, Contacts, Deals, Pipeline, and the record pages
-    styles/tokens.css   brand tokens
-e2e/                    Playwright tests
-data/                   the SQLite file (git-ignored)
+    styles/             brand tokens and base styles
+e2e/                    Playwright tests and config
+data/                   the SQLite files (git-ignored)
 ```
 
 ### Libraries
@@ -156,16 +164,16 @@ Styling is plain CSS with the brand's custom properties (CSS modules per compone
 | Table | Columns |
 |---|---|
 | `organizations` | id, name, website, industry, notes, created_at, updated_at |
-| `contacts` | id, first_name, last_name, email, phone, job_title, organization_id (null, set null on delete), status, created_at, updated_at |
-| `deals` | id, name, organization_id (null, set null on delete), contact_id (null, set null on delete), stage, value_cents, probability, close_date, position, created_at, updated_at |
+| `contacts` | id, first_name, last_name, email, phone, job_title, organization_id (null), status, created_at, updated_at |
+| `deals` | id, name, organization_id (null), contact_id (null), stage, value_cents, probability, close_date, position, created_at, updated_at |
 | `activities` | id, kind (`note`, `call`, `email`, `stage_change`), contact_id (null), deal_id (null), description, from_stage, to_stage, occurred_at, follow_up_date, follow_up_done, created_at, updated_at |
-| `meta` | key, value (records when the data was last seeded, for concern 2) |
+| `meta` | key, value (records whether the data has changed since it was last seeded or emptied, so `npm run seed` knows when to ask first; concern 2) |
 
 - Money is stored as whole cents, as an integer.
 - An activity logged on a contact has `contact_id` set. An activity logged on a deal has `deal_id` set and `contact_id` set to the deal's main contact at that moment (concern 5), or null if it had none.
 - Deleting a contact deletes activities where `deal_id` is null and `contact_id` is the contact, and sets `contact_id` to null on the rest. Deleting a deal deletes its activities (concern 7).
 - `position` orders cards within a stage. Positions are whole numbers, renumbered within the column on every move.
-- Foreign keys are switched on for SQLite (`PRAGMA foreign_keys = ON`).
+- Foreign keys are declared, but the delete rules (unlinking and deleting linked records) are carried out in code, in one transaction, in `services/deletes.py`. That keeps to "no raw SQL" (SQLite would need a `PRAGMA` to enforce foreign keys), and the delete dialog's counts come from the same code that does the deleting.
 
 ### API
 
@@ -221,9 +229,9 @@ As in the brand skill: `$12,500` in tables and pages, `$12.5k` on cards and char
 
 ### Testing
 
-- **Backend (pytest)**: every rule in `rules.py` (probabilities, hand-set probability kept, Won/Lost effects, late, overdue, stage-change entries, positions after moves), the delete effects and impact counts, dashboard figures against a small known dataset, and the seed (record counts, every stage and status present, some late and some overdue).
+- **Backend (pytest)**: every rule in `rules.py` and `services/` (probabilities, hand-set probability kept, Won/Lost effects, late, overdue, stage-change entries, positions after moves), the delete effects and impact counts, timelines, dashboard figures against a small known dataset, the seed (record counts, every stage and status present, some late and some overdue, the confirmation), data surviving a restart, and the 200 ms target.
 - **Frontend (Vitest)**: formatting helpers (money, dates, percentages), the optimistic board recalculation, and form validation.
-- **End to end (Playwright with installed Chrome)**: one test per success criterion where it can be automated. Start the app on a fresh test database; add, search, sort, edit and delete each record type; filter contacts; drag a card between and within columns and check stage, probability, totals and order after a refresh; log an activity with a follow-up and see it on the dashboard; mark it done; mark a deal won and see the dashboard figures change; check the browser console has no errors on every screen. Screenshots of every screen are saved for checking by eye.
+- **End to end (Playwright with installed Chrome)**: one test per success criterion where it can be automated. Start the app on a fresh test database; add, search, sort, edit and delete each record type; filter contacts; drag a card between and within columns and check stage, probability, totals and order after a refresh; log an activity with a follow-up and see it on the dashboard; mark it done; mark a deal won and see the dashboard figures change; check the browser console has no errors on every screen. Also automated: a full salesperson journey through every section and action; the real `npm run dev`, restart, `seed` and `reset:empty` commands; the brand rules read from the rendered page; mockup B's layout from element positions; accessibility with axe-core; speed budgets; and screenshot comparison against baselines a person has approved. `npm test` also runs on Ubuntu, macOS and Windows in CI. `docs/plan.md` lists each test.
 
 ### Performance
 
