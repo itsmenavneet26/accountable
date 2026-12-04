@@ -77,3 +77,7 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# End-to-end test output
+data/
+e2e/screens/

@@ -1,0 +1,28 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "description": "Accountable, a sales CRM",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/run.mjs dev",
+    "test": "node scripts/run.mjs test",
+    "test:backend": "node scripts/run.mjs test:backend",
+    "test:frontend": "node scripts/run.mjs test:frontend",
+    "test:e2e": "node scripts/run.mjs test:e2e",
+    "test:update-screenshots": "node scripts/run.mjs test:update-screenshots",
+    "seed": "node scripts/run.mjs seed",
+    "reset:empty": "node scripts/run.mjs reset:empty"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0",
+    "tree-kill": "^1.2.2"
+  }
+}
