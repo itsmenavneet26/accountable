@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup B: Focus, pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tokens.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../shared/mock.js"></script>
+<style>
+  .summary { display: grid; grid-template-columns: auto 1fr; gap: var(--space-6); align-items: center; margin-bottom: var(--space-5); }
+  .summary .figs { display: flex; gap: var(--space-6); }
+  .summary .num { font-size: 20px; line-height: 28px; font-weight: 500; display: block; margin-top: var(--space-1); }
+  .split { display: flex; height: 12px; border-radius: var(--radius-pill); overflow: hidden; gap: 2px; }
+  .split span { display: block; height: 100%; }
+  .split-legend { display: flex; gap: 2px; margin-top: var(--space-2); }
+  .split-legend > span { display: flex; flex-direction: column; min-width: 0; }
+  .col .slot { background: var(--divider); }
+  .col-figs { display: flex; justify-content: space-between; }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, minmax(0, 0.8fr)); gap: var(--space-4); align-items: start; }
+  .col { background: var(--surface-sunken); border-radius: var(--radius-panel); padding: var(--space-3); }
+  .col.closed { background: transparent; box-shadow: inset 0 0 0 0 transparent; }
+  .col-head { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-1) var(--space-1) var(--space-3); }
+  .col-title { display: flex; justify-content: space-between; align-items: center; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-2); }
+  .card .bar { height: 4px; border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; margin-top: var(--space-1); }
+  .card .bar span { display: block; height: 100%; }
+  .row-mini { display: flex; justify-content: space-between; align-items: baseline; }
+  .mini { background: var(--surface); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); display: flex; justify-content: space-between; gap: var(--space-2); }
+  .add-in-col { width: 100%; justify-content: center; }
+</style>
+</head>
+<body>
+<script>document.write(sidebar('Pipeline'))</script>
+<main class="main"><div class="content">
+  <header class="page-header">
+    <div><h1 class="t-page">Pipeline</h1><p class="desc">Drag a deal to change its stage or its place in a column.</p></div>
+    <button class="btn btn-primary"><i data-lucide="plus"></i>Add deal</button>
+  </header>
+  <section class="panel summary">
+    <div class="figs" id="figs"></div>
+    <div><div class="split" id="split"></div><div class="split-legend t-small" id="splitleg"></div></div>
+  </section>
+  <div class="board" id="board"></div>
+</div></main>
+<script>
+  document.getElementById('figs').innerHTML = `
+    <div><span class="t-label muted">Open pipeline</span><span class="num">${usd(TOTALS.open)}</span></div>
+    <div><span class="t-label muted">Expected revenue</span><span class="num">${usd(TOTALS.expected)}</span></div>`;
+  document.getElementById('split').innerHTML = OPEN.map(k => `<span style="flex:${columnTotals(k).v};background:${stage(k).fill}"></span>`).join('');
+  document.getElementById('splitleg').innerHTML = OPEN.map(k => `<span style="flex:${columnTotals(k).v}"><span class="muted">${stage(k).name}</span><span class="num">${Math.round(columnTotals(k).v / TOTALS.open * 100)}%</span></span>`).join('');
+
+  const richCard = (d, drag) => `<div class="card${d.late ? ' late' : ''}${drag ? ' dragging' : ''}">
+    <div class="name">${d.name}</div><div class="t-small muted">${d.org}</div>
+    <div class="row-mini" style="margin-top:var(--space-2)"><span class="num">${short(d.v)}</span><span class="t-small muted num">${d.p}%</span></div>
+    <div class="bar"><span style="width:${d.p}%;background:${stage(d.s).fill}"></span></div>
+    <div class="foot"><span class="t-small ${d.late ? '' : 'muted'}">${d.close}</span>${d.late ? lateBadge() : ''}</div></div>`;
+
+  document.getElementById('board').innerHTML = STAGES.map(s => {
+    const t = columnTotals(s.key), ds = DEALS.filter(d => d.s === s.key), closed = !OPEN.includes(s.key);
+    const body = closed
+      ? ds.map(d => `<div class="mini"><span class="t-small">${d.name}</span><span class="t-small num">${short(d.v)}</span></div>`).join('')
+      : ds.map((d, i) => (s.key === 'negotiation' && i === 2 ? '<div class="slot"></div>' : '') + richCard(d, s.key === 'proposal' && i === 0)).join('');
+    return `<div class="col${closed ? ' closed' : ''}">
+      <div class="col-head"><div class="col-title"><span class="t-sub" style="font-size:14px">${s.name}</span><span class="badge b-${s.key}">${t.n}</span></div>
+        <div class="col-figs t-small"><span class="muted">Total</span><span class="num">${short(t.v)}</span></div><div class="col-figs t-small"><span class="muted">Expected</span><span class="num">${short(t.e)}</span></div></div>
+      <div class="stack">${body}<button class="btn btn-ghost btn-compact add-in-col"><i data-lucide="plus"></i>Add deal</button></div></div>`;
+  }).join('');
+  done();
+</script>
+</body>
+</html>

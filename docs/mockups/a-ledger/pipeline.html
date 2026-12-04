@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A: Ledger, pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tokens.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../shared/mock.js"></script>
+<style>
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+  .col-head { padding: 0 var(--space-1) var(--space-3); }
+  .col-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .col-figs { display: flex; justify-content: space-between; margin-top: var(--space-2); }
+  .col-figs div { display: flex; flex-direction: column; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-2); }
+  .add-in-col { width: 100%; justify-content: center; }
+  .totals { display: flex; gap: var(--space-6); }
+  .totals .t-label { color: var(--ink-muted); }
+  .totals .num { font-size: 20px; line-height: 28px; font-weight: 500; }
+</style>
+</head>
+<body>
+<script>document.write(sidebar('Pipeline'))</script>
+<main class="main"><div class="content">
+  <header class="page-header">
+    <div><h1 class="t-page">Pipeline</h1><p class="desc">Drag a deal to change its stage or its place in a column.</p></div>
+    <button class="btn btn-primary"><i data-lucide="plus"></i>Add deal</button>
+  </header>
+  <section class="panel" style="margin-bottom:var(--space-5)">
+    <div class="totals" id="totals"></div>
+  </section>
+  <div class="board" id="board"></div>
+</div></main>
+<script>
+  document.getElementById('totals').innerHTML = `
+    <div><div class="t-label">Open deals</div><div class="num">${openDeals.length}</div></div>
+    <div><div class="t-label">Open pipeline</div><div class="num">${usd(TOTALS.open)}</div></div>
+    <div><div class="t-label">Expected revenue</div><div class="num">${usd(TOTALS.expected)}</div></div>`;
+  document.getElementById('board').innerHTML = STAGES.map(s => {
+    const t = columnTotals(s.key);
+    const ds = DEALS.filter(d => d.s === s.key);
+    const cards = ds.map((d, i) => (s.key === 'proposal' && i === 1 ? '<div class="slot"></div>' : '') +
+      card(d, { dragging: s.key === 'proposal' && i === 1 })).join('');
+    return `<div>
+      <div class="col-head">
+        <div class="col-title"><span class="badge b-${s.key}">${s.name}</span><span class="t-small muted num">${t.n}</span></div>
+        <div class="col-figs t-small"><div><span class="muted">Total</span><span class="num">${short(t.v)}</span></div>
+          <div style="text-align:right"><span class="muted">Expected</span><span class="num">${short(t.e)}</span></div></div>
+      </div>
+      <div class="stack">${cards}<button class="btn btn-ghost btn-compact add-in-col"><i data-lucide="plus"></i>Add deal</button></div>
+    </div>`;
+  }).join('');
+  done();
+</script>
+</body>
+</html>

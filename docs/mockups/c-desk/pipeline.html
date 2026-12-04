@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C: Desk, pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tokens.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../shared/mock.js"></script>
+<style>
+  .desc .num { color: var(--ink); }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
+  .col-head { background: var(--surface); border-radius: var(--radius-panel); padding: var(--space-3); margin-bottom: var(--space-2); }
+  .col-title { display: flex; justify-content: space-between; align-items: center; }
+  .meter { height: 4px; border-radius: var(--radius-pill); background: var(--surface-sunken); margin: var(--space-2) 0; overflow: hidden; }
+  .meter span { display: block; height: 100%; }
+  .col-figs { display: flex; justify-content: space-between; }
+  .stack { display: flex; flex-direction: column; gap: var(--space-2); }
+  .dense { background: var(--surface); border-radius: var(--radius-panel); padding: var(--space-3); display: grid; gap: 2px; }
+  .dense.late { box-shadow: 0 0 0 2px var(--alert); }
+  .dense.dragging { box-shadow: var(--shadow-lift); transform: rotate(1deg); }
+  .dense .r { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+  .board > div, .dense { min-width: 0; }
+  .dense { grid-template-columns: minmax(0, 1fr); }
+  .dense .r.wrap { flex-wrap: wrap; }
+  .dense .r.wrap > span:first-child { flex: none; overflow: visible; white-space: nowrap; }
+  .dense .r > span:first-child { flex: 1; min-width: 0; }
+  .dense .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dense .r .t-small:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slot { height: 60px; }
+  .add-in-col { width: 100%; justify-content: center; }
+</style>
+</head>
+<body>
+<script>document.write(sidebar('Pipeline'))</script>
+<main class="main"><div class="content">
+  <header class="page-header">
+    <div><h1 class="t-page">Pipeline</h1><p class="desc" id="desc"></p></div>
+    <button class="btn btn-primary"><i data-lucide="plus"></i>Add deal</button>
+  </header>
+  <div class="board" id="board"></div>
+</div></main>
+<script>
+  document.getElementById('desc').innerHTML = `<span class="num">${openDeals.length}</span> open deals worth <span class="num">${usd(TOTALS.open)}</span>, with <span class="num">${usd(TOTALS.expected)}</span> expected. Drag a deal to move it.`;
+  const maxCol = Math.max(...STAGES.map(s => columnTotals(s.key).v));
+  const dense = (d, drag) => `<div class="dense${d.late ? ' late' : ''}${drag ? ' dragging' : ''}">
+    <div class="r"><span class="name">${d.name}</span><span class="num">${short(d.v)}</span></div>
+    <div class="r"><span class="t-small muted">${d.org}</span><span class="t-small muted num">${d.p}%</span></div>
+    <div class="r wrap" style="margin-top:var(--space-1)"><span class="t-small ${d.late ? '' : 'muted'}">${d.close}</span>${d.late ? lateBadge() : ''}</div></div>`;
+  document.getElementById('board').innerHTML = STAGES.map(s => {
+    const t = columnTotals(s.key), ds = DEALS.filter(d => d.s === s.key);
+    const cards = ds.map((d, i) => dense(d, s.key === 'qualified' && i === 0) + (s.key === 'qualified' && i === 0 ? '<div class="slot"></div>' : '')).join('');
+    return `<div>
+      <div class="col-head">
+        <div class="col-title"><span class="badge b-${s.key}">${s.name}</span><span class="t-small muted num">${t.n}</span></div>
+        <div class="meter"><span style="width:${t.v / maxCol * 100}%;background:${s.fill === 'var(--surface-sunken)' ? 'var(--ink-muted)' : s.fill}"></span></div>
+        <div class="col-figs t-small"><span class="muted">Total</span><span class="num">${short(t.v)}</span></div>
+        <div class="col-figs t-small"><span class="muted">Expected</span><span class="num">${short(t.e)}</span></div>
+      </div>
+      <div class="stack">${cards}<button class="btn btn-ghost btn-compact add-in-col"><i data-lucide="plus"></i>Add deal</button></div></div>`;
+  }).join('');
+  done();
+</script>
+</body>
+</html>

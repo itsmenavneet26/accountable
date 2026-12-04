@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A: Ledger, dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tokens.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../shared/mock.js"></script>
+<style>
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-5); }
+  .span-12 { grid-column: span 12; } .span-8 { grid-column: span 8; } .span-6 { grid-column: span 6; } .span-4 { grid-column: span 4; }
+  .figures { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: var(--space-5); align-items: end; }
+  .figure + .figure { padding-left: var(--space-5); box-shadow: -1px 0 0 var(--divider); }
+  .figure .value { font-family: var(--font-mono); font-size: 20px; line-height: 28px; font-weight: 500; margin-top: var(--space-1); }
+  .figure .value.alert { color: var(--alert-ink); }
+  .hero .t-big { font-size: 32px; }
+  .hero .trend { color: var(--primary-ink); margin-top: var(--space-1); }
+  .funnel-row { display: grid; grid-template-columns: 96px 1fr 64px; align-items: center; gap: var(--space-3); height: 40px; }
+  .funnel-track { height: 24px; background: var(--surface-sunken); border-radius: var(--radius-control); overflow: hidden; display: block; }
+  .funnel-bar { display: block; height: 100%; border-radius: var(--radius-control); }
+  .funnel-val { text-align: right; }
+</style>
+</head>
+<body>
+<script>document.write(sidebar('Dashboard'))</script>
+<main class="main"><div class="content">
+  <header class="page-header">
+    <div><h1 class="t-page">Dashboard</h1><p class="desc">How sales are going, and what needs doing next.</p></div>
+    <button class="btn btn-primary"><i data-lucide="plus"></i>Add deal</button>
+  </header>
+
+  <div class="grid">
+    <section class="panel span-12">
+      <div class="figures" id="figures"></div>
+    </section>
+
+    <section class="panel span-8">
+      <div class="panel-head row">
+        <div><h2 class="t-section">Revenue won</h2><p class="desc">Value of deals won each month, over the last 12 months.</p></div>
+        <div class="chart-legend t-small"><span><i style="background:var(--primary)"></i>Revenue won</span></div>
+      </div>
+      <div id="line"></div>
+    </section>
+    <section class="panel span-4">
+      <div class="panel-head">
+        <h2 class="t-section">Deals closed</h2><p class="desc">Deals won and lost each month.</p>
+      </div>
+      <div id="bars"></div>
+      <div class="chart-legend t-small" style="margin-top:var(--space-3)"><span><i style="background:var(--primary)"></i>Won</span><span><i style="background:var(--tertiary)"></i>Lost</span></div>
+    </section>
+
+    <section class="panel span-6">
+      <div class="panel-head"><h2 class="t-section">Sales funnel</h2><p class="desc">Value of deals that reached each stage. Lost deals are left out.</p></div>
+      <div id="funnel"></div>
+    </section>
+    <section class="panel span-6">
+      <div class="panel-head row">
+        <div><h2 class="t-section">Follow-ups</h2><p class="desc">Overdue first, then the next 14 days.</p></div>
+      </div>
+      <div id="follow"></div>
+    </section>
+
+    <section class="panel span-12">
+      <div class="panel-head"><h2 class="t-section">Recent activity</h2><p class="desc">The latest calls, emails, notes and stage changes.</p></div>
+      <div id="activity"></div>
+    </section>
+  </div>
+</div></main>
+<script>
+  document.getElementById('figures').innerHTML = `
+    <div class="figure hero"><div class="t-label muted">Revenue won, last 12 months</div><div class="t-big">${usd(TOTALS.revenue)}</div>
+      <div class="t-small trend">Up 18% on the 12 months before</div></div>
+    <div class="figure"><div class="t-label muted">Open pipeline</div><div class="value">${usd(TOTALS.open)}</div></div>
+    <div class="figure"><div class="t-label muted">Expected revenue</div><div class="value">${usd(TOTALS.expected)}</div></div>
+    <div class="figure"><div class="t-label muted">Deals won</div><div class="value">${TOTALS.won}</div></div>
+    <div class="figure"><div class="t-label muted">Overdue follow-ups</div><div class="value alert">${TOTALS.overdue}</div></div>`;
+  lineChart(document.getElementById('line'));
+  barChart(document.getElementById('bars'), { height: 212 });
+  funnel(document.getElementById('funnel'));
+  followups(document.getElementById('follow'));
+  activity(document.getElementById('activity'));
+  done();
+</script>
+</body>
+</html>

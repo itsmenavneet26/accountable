@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup B: Focus, dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tokens.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../shared/mock.js"></script>
+<style>
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-5); }
+  .span-12 { grid-column: span 12; } .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; } .span-6 { grid-column: span 6; }
+  .hero { display: grid; grid-template-columns: 4fr 8fr; gap: var(--space-6); }
+  .hero-fig .huge { font-family: var(--font-mono); font-size: 32px; line-height: 40px; font-weight: 500; font-variant-numeric: tabular-nums; margin-top: var(--space-2); }
+  .hero-fig .trend { margin-top: var(--space-1); color: var(--primary-ink); display: flex; align-items: center; gap: var(--space-1); }
+  .hero-fig .trend svg { width: 16px; height: 16px; }
+  .sub-figs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5) var(--space-4); margin-top: var(--space-6); padding-top: var(--space-5); box-shadow: 0 -1px 0 var(--divider); }
+  .sub-figs .num { font-size: 20px; line-height: 28px; font-weight: 500; margin-top: var(--space-1); display: block; }
+  .sub-figs .alert { color: var(--alert-ink); }
+  .funnel-row { display: grid; grid-template-columns: 1fr; gap: var(--space-1); margin-bottom: var(--space-3); }
+  .funnel-row .funnel-name { display: none; }
+  .funnel-track { display: flex; height: 32px; position: relative; }
+  .funnel-bar { display: block; height: 100%; border-radius: var(--radius-control); margin: 0 auto; }
+  .funnel-val { display: none; }
+  .funnel-lab { display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<script>document.write(sidebar('Dashboard'))</script>
+<main class="main"><div class="content">
+  <header class="page-header">
+    <div><h1 class="t-page">Dashboard</h1><p class="desc">How sales are going, and what needs doing next.</p></div>
+    <button class="btn btn-primary"><i data-lucide="plus"></i>Add deal</button>
+  </header>
+
+  <div class="grid">
+    <section class="panel span-12 hero">
+      <div class="hero-fig">
+        <h2 class="t-section">Revenue won</h2><p class="t-small muted" style="margin-top:var(--space-1)">The last 12 months, by the month each deal closed.</p>
+        <div class="huge" id="rev"></div>
+        <div class="trend t-small"><i data-lucide="trending-up"></i>Up 18% on the 12 months before</div>
+        <div class="sub-figs" id="subfigs"></div>
+      </div>
+      <div id="line"></div>
+    </section>
+
+    <section class="panel span-7">
+      <div class="panel-head"><h2 class="t-section">Sales funnel</h2><p class="desc">Value of deals that reached each stage. Lost deals are left out.</p></div>
+      <div id="funnel"></div>
+    </section>
+    <section class="panel span-5">
+      <div class="panel-head row">
+        <div><h2 class="t-section">Deals closed</h2><p class="desc">Deals won and lost each month.</p></div>
+        <div class="chart-legend t-small"><span><i style="background:var(--primary)"></i>Won</span><span><i style="background:var(--tertiary)"></i>Lost</span></div>
+      </div>
+      <div id="bars"></div>
+    </section>
+
+    <section class="panel span-6">
+      <div class="panel-head"><h2 class="t-section">Follow-ups</h2><p class="desc">Overdue first, then the next 14 days.</p></div>
+      <div id="follow"></div>
+    </section>
+    <section class="panel span-6">
+      <div class="panel-head"><h2 class="t-section">Recent activity</h2><p class="desc">The latest calls, emails, notes and stage changes.</p></div>
+      <div id="activity"></div>
+    </section>
+  </div>
+</div></main>
+<script>
+  document.getElementById('rev').textContent = usd(TOTALS.revenue);
+  document.getElementById('subfigs').innerHTML = `
+    <div><span class="t-label muted">Open pipeline</span><span class="num">${usd(TOTALS.open)}</span></div>
+    <div><span class="t-label muted">Expected revenue</span><span class="num">${usd(TOTALS.expected)}</span></div>
+    <div><span class="t-label muted">Deals won</span><span class="num">${TOTALS.won}</span></div>
+    <div><span class="t-label muted">Overdue follow-ups</span><span class="num alert">${TOTALS.overdue}</span></div>`;
+  lineChart(document.getElementById('line'), { height: 330 });
+  // Centered funnel: each bar narrows with the value that reached the stage.
+  const max = FUNNEL[0].v;
+  document.getElementById('funnel').innerHTML = FUNNEL.map((f, i) => `<div class="funnel-row">
+    <div class="funnel-lab t-small"><span>${stage(f.s).name}</span><span><span class="num">${short(f.v)}</span>
+      <span class="muted" style="margin-left:var(--space-2)">${i ? Math.round(f.v / FUNNEL[i - 1].v * 100) + '% of ' + stage(FUNNEL[i - 1].s).name : ''}</span></span></div>
+    <div class="funnel-track"><span class="funnel-bar" style="width:${f.v / max * 100}%;background:${stage(f.s).fill}"></span></div></div>`).join('');
+  barChart(document.getElementById('bars'), { height: 300 });
+  followups(document.getElementById('follow'));
+  activity(document.getElementById('activity'));
+  done();
+</script>
+</body>
+</html>
