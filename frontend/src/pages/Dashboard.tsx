@@ -64,7 +64,7 @@ function Panels({ figures: f }: { figures: Figures }) {
   const hasClosed = f.months.some((m) => m.won + m.lost > 0);
   const hasFunnel = f.funnel[0].value > 0;
   return (
-    <div className="grid-12">
+    <div className="grid-12 even">
       <section className="panel span-12 hero" aria-label="Revenue won">
         <div>
           <h2 className="t-section">Revenue won</h2>

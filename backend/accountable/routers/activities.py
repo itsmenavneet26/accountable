@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from .. import clock, schemas
 from ..db import activities, contacts, deals, get_engine
 from ..services.timeline import entries_query, entry
-from .common import require
+from .common import MAX_ID, require
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -14,7 +14,7 @@ def _read(conn, activity_id: int) -> dict:
 
 
 def _editable(conn, activity_id: int) -> None:
-    kind = conn.execute(sa.select(activities.c.kind).where(activities.c.id == activity_id)).scalar()
+    kind = None if not 1 <= activity_id <= MAX_ID else conn.execute(sa.select(activities.c.kind).where(activities.c.id == activity_id)).scalar()
     if kind is None:
         raise HTTPException(404, "This activity doesn't exist. It may have been deleted.")
     if kind == "stage_change":

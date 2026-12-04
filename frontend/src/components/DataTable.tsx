@@ -72,64 +72,66 @@ export function DataTable<T>({ data, columns, label, searchLabel, onOpen, action
         </div>
         {toolbar}
       </div>
-      <table className="table" aria-label={label}>
-        <thead>
-          {table.getHeaderGroups().map((group) => (
-            <tr key={group.id}>
-              {group.headers.map((header) => {
-                const sorted = header.column.getIsSorted();
-                const numeric = header.column.columnDef.meta?.numeric;
-                const Arrow = sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ArrowUpDown;
-                return (
-                  <th
-                    key={header.id}
-                    className={numeric ? 'numeric' : undefined}
-                    aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
-                  >
-                    {header.column.getCanSort() ? (
-                      <button onClick={header.column.getToggleSortingHandler()}>
-                        {numeric && <Arrow className="sort" strokeWidth={1.75} aria-hidden />}
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        {!numeric && <Arrow className="sort" strokeWidth={1.75} aria-hidden />}
-                      </button>
-                    ) : (
-                      flexRender(header.column.columnDef.header, header.getContext())
-                    )}
+      <div className="table-scroll">
+        <table className="table" aria-label={label}>
+          <thead>
+            {table.getHeaderGroups().map((group) => (
+              <tr key={group.id}>
+                {group.headers.map((header) => {
+                  const sorted = header.column.getIsSorted();
+                  const numeric = header.column.columnDef.meta?.numeric;
+                  const Arrow = sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ArrowUpDown;
+                  return (
+                    <th
+                      key={header.id}
+                      className={numeric ? 'numeric' : undefined}
+                      aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
+                    >
+                      {header.column.getCanSort() ? (
+                        <button onClick={header.column.getToggleSortingHandler()}>
+                          {numeric && <Arrow className="sort" strokeWidth={1.75} aria-hidden />}
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {!numeric && <Arrow className="sort" strokeWidth={1.75} aria-hidden />}
+                        </button>
+                      ) : (
+                        flexRender(header.column.columnDef.header, header.getContext())
+                      )}
+                    </th>
+                  );
+                })}
+                {actions && (
+                  <th>
+                    <span className="sr-only">Actions</span>
                   </th>
-                );
-              })}
-              {actions && (
-                <th>
-                  <span className="sr-only">Actions</span>
-                </th>
-              )}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              tabIndex={0}
-              onClick={() => onOpen(row.original)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(row.original);
-              }}
-            >
-              {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className={cell.column.columnDef.meta?.numeric ? 'numeric' : undefined}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-              {actions && (
-                <td className="actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                  <div>{actions(row.original)}</div>
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                )}
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                tabIndex={0}
+                onClick={() => onOpen(row.original)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(row.original);
+                }}
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <td key={cell.id} className={cell.column.columnDef.meta?.numeric ? 'numeric' : undefined}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+                {actions && (
+                  <td className="actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                    <div>{actions(row.original)}</div>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {rows.length === 0 && <p className="table-empty">{noMatches}</p>}
     </>
   );

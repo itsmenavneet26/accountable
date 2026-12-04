@@ -14,9 +14,30 @@ The MVP is built (all eight phases of `docs/plan.md`) and `npm test` passes. It'
 ## The build
 
 - All eight phases of `docs/plan.md` are done: the skeleton and commands, the data and rules, the API, the frontend foundation, the tables, forms and record pages, the pipeline, the dashboard, and the checks a salesperson would make.
-- `npm test` runs 71 backend tests (pytest), 33 frontend unit tests (Vitest, after a TypeScript check), and the end-to-end tests in Chrome (Playwright). The end-to-end tests cover every record, the pipeline drags, timelines and follow-ups, the dashboard figures, empty data, the brand rules, mockup B's layout, accessibility (axe-core), speed, approved screenshots, a whole salesperson's day, and the real `npm run dev`, restart, `seed` and `reset:empty` commands.
-- The screens were compared with mockup B and brought in line: the headline figure's spacing, the share figures under the pipeline's split bar, and the compact Won and Lost cards. The screenshot baselines in `e2e/visual.spec.ts-snapshots/` were made on macOS from those screens.
+- `npm test` runs 79 backend tests (pytest), 33 frontend unit tests (Vitest, after a TypeScript check), and the end-to-end tests in Chrome (Playwright). The end-to-end tests cover every record, the pipeline drags, timelines and follow-ups, the dashboard figures, empty data, the brand rules, mockup B's layout, accessibility (axe-core), speed, approved screenshots, a whole salesperson's day, and the real `npm run dev`, restart, `seed` and `reset:empty` commands.
+- The screens were compared with mockup B and brought in line: the headline figure's spacing, the share figures under the pipeline's split bar, and the compact Won and Lost cards. The screenshot baselines in `e2e/visual.spec.ts-snapshots/` were made on macOS from those screens, and the user has approved them.
 - `.github/workflows/test.yml` runs `npm test` on Ubuntu, macOS and Windows on every push. CI skips the screenshot comparison, since fonts render a little differently there.
+
+## Review fixes
+
+The branch was reviewed against `docs/review.md` (bugs, security, and spec and plan). Fixed:
+
+- PATCH on a contact or organization with `null` for a required field returned a 500; the null is now ignored ("leave as it is"). Clearing a contact's organization with `null` still works.
+- Deal values over a trillion, `Infinity` or `NaN` returned a 500; they're now refused with a field error, in the API and in the deal form.
+- Ids too large for SQLite returned a 500; they now give the usual 404, or 422 for a linked record.
+- A close date typed together with a move to Won or Lost was kept when adding a deal but replaced with today when editing one; both now keep it (R16 updated).
+- Two quick pipeline drags could leave a card in its old place if the replies came back out of order. Overlapping moves now refetch the board once they've all settled.
+- `npm run seed` with stdin on a pipe nobody writes to waited forever; it now gives up after 10 seconds and says to use `--yes`.
+- The API refuses requests whose Host isn't `localhost` or `127.0.0.1`, which stops DNS rebinding from a web page.
+- CI now has read-only permissions and pins each action to a commit. `.mcp.json` pins `@playwright/mcp` to an exact version.
+- A new e2e test checks the frontend's stages and probabilities against the API, as the plan's risks table promised.
+- The stray `docs/mockups/shared/Untitled` file is gone.
+
+UI polish, within the brand and mockup B (the user approved the new screens and the baselines were updated):
+
+- The deals table was 70px wider than its panel on a 1440px screen. A late deal's Overdue badge now sits under its close date, and every table scrolls inside its panel rather than spilling out on narrow windows.
+- The Deals closed chart's scale leaves one step above the busiest month (0 to 2, not 0 to 4), with wider bars, and the dashboard's side-by-side panels share a height.
+- Edit and Delete in a record's Details panel are stacked on every record page; before, they wrapped on some pages and not others.
 
 ## How to run it
 
@@ -39,11 +60,13 @@ npm install
 - **The sample data has 35 deals rather than about 30.** Four were won 13 to 21 months ago, so the dashboard can show "Up 36% on the 12 months before". Every other count matches the spec.
 - **Styling is plain CSS files** (`frontend/src/styles/`) with the brand tokens, rather than CSS modules per component. It's the same approach the plan chose (plain CSS on Radix, no Tailwind), in fewer files.
 - **The lifted card tilts only during mouse drags.** A tilted card confused dnd-kit's keyboard moves between columns.
+- **Screenshots are compared only where baselines exist.** Baselines are macOS only, so the comparison is skipped on Linux and Windows, and in CI, rather than in CI only on Linux as the plan said.
+- **`GET /api/clock`** was added so forms default to the app's "today". The spec's API table now lists it.
+- **`.mcp.json`** registers the Playwright MCP server, for agents checking the UI in a browser. The plan didn't list it.
 - **Vite 8 refuses a second dev server in the same folder**, so `npm run dev` and the test servers pass `--bypass-lock`. `npm run dev` still checks its ports first and says which one is in use.
 
 ## What's left
 
-- A person approves the screens. Look at `e2e/screens/` (made by `npx playwright test --config e2e/playwright.config.ts screens.spec.ts`) beside `docs/mockups/b-focus/`. If you want changes, ask for them, then run `npm run test:update-screenshots`.
 - The run-through in a real browser by a person, the way a salesperson would (criterion 10).
 - A week of real use (criterion 9): `npm run reset:empty`, then use it for your own sales.
 - No migrations yet. If the database's tables have to change after real use starts, add Alembic first, so real data isn't lost.

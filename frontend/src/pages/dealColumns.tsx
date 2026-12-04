@@ -13,8 +13,9 @@ export const valueColumn: ColumnDef<Deal, any> = { accessorKey: 'value', header:
 export const probabilityColumn: ColumnDef<Deal, any> = { accessorKey: 'probability', header: 'Probability', meta: { numeric: true }, cell: (c) => percent(c.getValue()), enableGlobalFilter: false };
 export const closeColumn: ColumnDef<Deal, any> = {
   accessorFn: (d) => d.close_date ?? '', id: 'close_date', header: 'Close date', enableGlobalFilter: false,
+  // The badge sits under the date here, so the full deals table fits its panel on a laptop screen.
   cell: (c) => (
-    <span className="cell-with-badge">
+    <span className="cell-with-badge stacked">
       <span className="num">{date(c.row.original.close_date)}</span>
       {c.row.original.late && <OverdueBadge />}
     </span>

@@ -70,6 +70,9 @@ select.input { appearance: none; padding-right: var(--space-7); background-image
 .table td.actions { width: 1%; text-align: right; overflow: visible; }
 .table td.actions > div { display: inline-flex; gap: var(--space-2); }
 .table td .cell-with-badge { display: inline-flex; align-items: center; gap: var(--space-2); }
+.table td .cell-with-badge.stacked { flex-direction: column; align-items: flex-start; gap: 0; }
+.table td .cell-with-badge.stacked:has(.b-late) .num { font-size: 13px; line-height: 20px; }
+.table-scroll { overflow-x: auto; }
 .table-empty { padding: var(--space-6) 0; text-align: center; color: var(--ink-muted); }
 
 /* Dialogs */
@@ -103,7 +106,8 @@ select.input { appearance: none; padding-right: var(--space-7); background-image
 .details { display: grid; gap: var(--space-4); }
 .details dt { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
 .details dd { margin-top: var(--space-1); overflow-wrap: anywhere; }
-.details-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+/* Stacked on every record page: "Edit organization" and "Delete organization" don't fit side by side in a 4-column panel. */
+.details-actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-5); }
 
 /* Lists: timeline, follow-ups, recent activity */
 .list li { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) 0; border-top: 1px solid var(--divider); }

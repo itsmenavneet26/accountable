@@ -71,6 +71,9 @@ def update_deal(deal_id: int, body: schemas.DealPatch):
         old_stage = conn.execute(sa.select(deals.c.stage).where(deals.c.id == deal_id)).scalar_one()
         if stage and stage != old_stage:
             deal_service.change_stage(conn, deal_id, stage)
+            if values.get("close_date") is not None:
+                # A close date typed with the stage change wins over today's date, as it does on create.
+                conn.execute(sa.update(deals).where(deals.c.id == deal_id).values(close_date=values["close_date"]))
             deal_service.renumber(conn, deal_service.column_ids(conn, old_stage, exclude=deal_id))
             deal_service.put_on_top(conn, deal_id, stage)
         if probability is not None:

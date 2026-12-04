@@ -5,6 +5,8 @@ from fastapi import HTTPException
 
 from ..db import contacts, deals, organizations
 
+MAX_ID = 2**63 - 1  # the largest id SQLite can store
+
 LABELS = {organizations: "organization", contacts: "contact", deals: "deal"}
 
 
@@ -12,7 +14,8 @@ def require(conn: sa.Connection, table: sa.Table, record_id: int | None, *, link
     """404 for a missing record in the path; 422 for a missing linked record in the body."""
     if record_id is None:
         return
-    found = conn.execute(sa.select(table.c.id).where(table.c.id == record_id)).first()
+    in_range = 1 <= record_id <= MAX_ID
+    found = in_range and conn.execute(sa.select(table.c.id).where(table.c.id == record_id)).first()
     if not found:
         label = LABELS.get(table, "record")
         if linked:

@@ -4,6 +4,8 @@ import { z } from 'zod';
 const text = z.string().trim();
 const required = (message: string) => z.string().trim().min(1, message);
 const optionalId = z.string();
+/** The largest deal value the backend accepts (schemas.py MAX_VALUE). */
+const MAX_VALUE = 1_000_000_000_000;
 
 export const organizationSchema = z.object({
   name: required('Enter the organization’s name.'),
@@ -29,7 +31,8 @@ export const dealSchema = z.object({
   stage: z.enum(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']),
   value: text
     .min(1, 'Enter the value in dollars, or 0.')
-    .refine((v) => v === '' || (!Number.isNaN(Number(v.replace(/[$,]/g, ''))) && Number(v.replace(/[$,]/g, '')) >= 0), 'Enter a value of zero or more, like 12500.'),
+    .refine((v) => v === '' || (Number.isFinite(dollars(v)) && dollars(v) >= 0), 'Enter a value of zero or more, like 12500.')
+    .refine((v) => !(dollars(v) >= MAX_VALUE), 'Enter a value under 1,000,000,000,000.'),
   probability: text.refine((v) => /^\d{1,3}$/.test(v) && Number(v) <= 100, 'Enter a whole number from 0 to 100.'),
   close_date: text,
 });
@@ -48,4 +51,6 @@ export type DealValues = z.infer<typeof dealSchema>;
 export type ActivityValues = z.infer<typeof activitySchema>;
 
 export const idOrNull = (v: string) => (v === '' ? null : Number(v));
-export const dollars = (v: string) => Number(v.replace(/[$,]/g, ''));
+export function dollars(v: string) {
+  return Number(v.replace(/[$,]/g, ''));
+}

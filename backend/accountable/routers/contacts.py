@@ -43,7 +43,8 @@ def read_contact(contact_id: int):
 def update_contact(contact_id: int, body: schemas.ContactPatch):
     with get_engine().begin() as conn:
         require(conn, contacts, contact_id)
-        values = body.model_dump(exclude_unset=True)
+        # Only the organization can be cleared; a null for any other field means "leave it as it is".
+        values = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None or k == "organization_id"}
         require(conn, organizations, values.get("organization_id"), linked=True)
         if values:
             conn.execute(sa.update(contacts).where(contacts.c.id == contact_id).values(**values, updated_at=clock.now()))

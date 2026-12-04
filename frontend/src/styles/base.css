@@ -44,6 +44,8 @@ ul { list-style: none; }
 .panel-head .desc { margin-top: var(--space-1); color: var(--ink-muted); }
 .panel-head.row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
 .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+/* Panels side by side on the dashboard share a height, so their bottoms line up. */
+.grid-12.even { align-items: stretch; }
 .span-4 { grid-column: span 4; } .span-5 { grid-column: span 5; } .span-6 { grid-column: span 6; }
 .span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
 .stack { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }

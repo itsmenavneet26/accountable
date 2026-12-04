@@ -25,6 +25,8 @@ test('a deal needs a name, a value of zero or more, and a probability from 0 to 
   expect(errors(dealSchema.safeParse({ ...base, name: '' }))).toHaveProperty('name');
   expect(errors(dealSchema.safeParse({ ...base, value: '' }))).toEqual({ value: 'Enter the value in dollars, or 0.' });
   expect(errors(dealSchema.safeParse({ ...base, value: '-5' }))).toEqual({ value: 'Enter a value of zero or more, like 12500.' });
+  expect(errors(dealSchema.safeParse({ ...base, value: '1e20' }))).toEqual({ value: 'Enter a value under 1,000,000,000,000.' });
+  expect(errors(dealSchema.safeParse({ ...base, value: 'Infinity' }))).toHaveProperty('value');
   expect(errors(dealSchema.safeParse({ ...base, probability: '101' }))).toHaveProperty('probability');
   expect(errors(dealSchema.safeParse({ ...base, probability: '5.5' }))).toHaveProperty('probability');
 });

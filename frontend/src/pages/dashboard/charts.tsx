@@ -64,14 +64,15 @@ export function RevenueChart({ months, height = 330 }: { months: Months; height?
 }
 
 /** Deals won and lost per month, Sea Green and Coral. */
-export function ClosedChart({ months, height = 300 }: { months: Months; height?: number }) {
+export function ClosedChart({ months, height = 340 }: { months: Months; height?: number }) {
   return (
     <div role="img" aria-label={`Deals won and lost per month: ${months.map((m) => `${monthLabel(m.month)} ${m.won} won, ${m.lost} lost`).join('; ')}`}>
       <ResponsiveContainer width="100%" height={height}>
-        <BarChart data={months} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barGap={2} barCategoryGap="28%">
+        <BarChart data={months} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barGap={2} barCategoryGap="20%">
           <CartesianGrid vertical={false} stroke="var(--divider)" />
           <XAxis dataKey="month" tickFormatter={(m) => monthLabel(m).slice(0, 1)} tick={axis} axisLine={false} tickLine={false} tickMargin={8} interval={0} />
-          <YAxis allowDecimals={false} tick={axis} axisLine={false} tickLine={false} width={28} />
+          {/* One step of headroom above the busiest month, so a month with one deal doesn't look like a quiet month on a scale of 4. */}
+          <YAxis allowDecimals={false} domain={[0, (dataMax: number) => Math.max(2, dataMax + 1)]} tick={axis} axisLine={false} tickLine={false} width={28} />
           <Tooltip
             cursor={{ fill: 'var(--surface-sunken)' }}
             content={
@@ -84,8 +85,8 @@ export function ClosedChart({ months, height = 300 }: { months: Months; height?:
               />
             }
           />
-          <Bar dataKey="won" name="Won" fill="var(--primary)" radius={[2, 2, 0, 0]} maxBarSize={10} isAnimationActive={false} />
-          <Bar dataKey="lost" name="Lost" fill="var(--tertiary)" radius={[2, 2, 0, 0]} maxBarSize={10} isAnimationActive={false} />
+          <Bar dataKey="won" name="Won" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={14} isAnimationActive={false} />
+          <Bar dataKey="lost" name="Lost" fill="var(--tertiary)" radius={[4, 4, 0, 0]} maxBarSize={14} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

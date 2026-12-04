@@ -19,7 +19,8 @@ def _email(value: str) -> str:
 
 
 Email = Annotated[Text, AfterValidator(_email)]
-Money = Annotated[float, Field(ge=0)]
+MAX_VALUE = 1_000_000_000_000  # a trillion; keeps cents well inside SQLite's 64-bit integers
+Money = Annotated[float, Field(ge=0, le=MAX_VALUE, allow_inf_nan=False)]
 Percent = Annotated[int, Field(ge=0, le=100)]
 
 

@@ -16,23 +16,25 @@ export function RelatedTable<T extends { id: number }>({ label, rows, columns, h
 }) {
   const navigate = useNavigate();
   return (
-    <table className="table" aria-label={label}>
-      <thead>
-        <tr>
-          {columns.map((c) => (
-            <th key={c.header} className={c.numeric ? 'numeric' : undefined}>{c.header}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.id} tabIndex={0} onClick={() => navigate(href(row))} onKeyDown={(e) => e.key === 'Enter' && navigate(href(row))}>
+    <div className="table-scroll">
+      <table className="table" aria-label={label}>
+        <thead>
+          <tr>
             {columns.map((c) => (
-              <td key={c.header} className={c.numeric ? 'numeric' : undefined}>{c.cell(row)}</td>
+              <th key={c.header} className={c.numeric ? 'numeric' : undefined}>{c.header}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id} tabIndex={0} onClick={() => navigate(href(row))} onKeyDown={(e) => e.key === 'Enter' && navigate(href(row))}>
+              {columns.map((c) => (
+                <td key={c.header} className={c.numeric ? 'numeric' : undefined}>{c.cell(row)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

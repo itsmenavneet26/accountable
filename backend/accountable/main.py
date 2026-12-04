@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
 from . import clock, schemas
@@ -26,6 +27,8 @@ def _message(error: dict) -> str:
         return f"{label} is required."
     if kind == "greater_than_equal" and field == "value":
         return "Value must be zero or more."
+    if field == "value" and kind in ("less_than_equal", "finite_number"):
+        return "Value must be less than 1,000,000,000,000."
     if field == "probability":
         return "Probability must be a whole number from 0 to 100."
     if kind == "literal_error":
@@ -44,6 +47,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Accountable", lifespan=lifespan)
+# The API only ever runs on this computer. Checking the Host header stops a web page from reaching it
+# through DNS rebinding. "testserver" is the host FastAPI's TestClient uses in the backend tests.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 
 
 @app.exception_handler(RequestValidationError)

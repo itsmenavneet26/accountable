@@ -4,6 +4,7 @@ import argparse
 import calendar
 import random
 import sys
+import threading
 from datetime import date, datetime, time, timedelta
 
 import sqlalchemy as sa
@@ -225,10 +226,22 @@ def load(engine: sa.Engine, sample: bool) -> dict:
     return counts
 
 
+PIPE_WAIT_SECONDS = 10
+
+
+def _read_piped_line() -> str:
+    """Read an answer piped in, but give up rather than wait forever on a pipe nobody writes to."""
+    lines: list[str] = []
+    reader = threading.Thread(target=lambda: lines.append(sys.stdin.readline()), daemon=True)
+    reader.start()
+    reader.join(PIPE_WAIT_SECONDS)
+    return lines[0] if lines else ""
+
+
 def confirm(question: str) -> bool:
     print(question)
     print("> ", end="", flush=True)
-    answer = sys.stdin.readline()
+    answer = sys.stdin.readline() if sys.stdin.isatty() else _read_piped_line()
     if answer == "":  # nothing to read from, so don't wait
         return False
     return answer.strip().lower() == "yes"

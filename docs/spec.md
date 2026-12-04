@@ -42,7 +42,7 @@ Numbered so tests and status updates can point at them.
 - **R13 Stage probabilities**: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%. A new deal takes its stage's probability. A deal that changes stage takes the new stage's probability, replacing any probability set by hand. A probability set by hand is kept until the stage changes.
 - **R14 Activity**: type (note, call or email), the contact or deal it's logged on, a description (required), when it happened (default now), an optional follow-up date, and whether the follow-up is done.
 - **R15 Stage-change entry**: when a deal's stage changes, a timeline entry "Moved from Proposal to Negotiation" is recorded with the time, by the system. It can't be edited or deleted (concern 6).
-- **R16 Won and Lost**: when a deal moves to Won or Lost, its close date becomes today. When it moves to Won, its main contact's status becomes customer. Moving back to an open stage changes neither (concern 4).
+- **R16 Won and Lost**: when a deal moves to Won or Lost, its close date becomes today, unless a close date is entered in the same change (adding or editing the deal), which is kept. When it moves to Won, its main contact's status becomes customer. Moving back to an open stage changes neither (concern 4).
 - **R17 Late deal**: a deal is late when its stage isn't Won or Lost and its close date is before today.
 - **R18 Contact timeline**: a contact's timeline shows activities logged on the contact, plus activities and stage-change entries logged on deals while the contact was their main contact (concern 5), newest first.
 
@@ -189,6 +189,7 @@ All under `/api`, JSON, with Pydantic models for every request and response. Err
 | `GET /pipeline` | Columns with their ordered cards and totals, plus board totals |
 | `POST /activities`, `PATCH/DELETE /activities/{id}` | Log, edit (including mark done) and delete. Stage-change entries refuse edit and delete |
 | `GET /dashboard` | Key figures, monthly series, funnel, recent activity, follow-ups |
+| `GET /clock` | Today's date and the time as the app sees them, so forms default to the same "today" the rules use (fixed by `ACCOUNTABLE_TODAY` in tests) |
 
 Tables load the whole list once and search and sort in the browser. With the expected size (hundreds of records), this is instant and keeps the API simple.
 

@@ -1,4 +1,5 @@
 // TanStack Query hooks. After any change every query is marked stale, so every screen stays in step.
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { moveCard } from '../lib/board';
@@ -86,24 +87,38 @@ export interface Move {
   changedStage: boolean;
 }
 
-/** A pipeline move: the board changes at once, then the server's board replaces it. */
+/**
+ * A pipeline move: the board changes at once, then the server's board replaces it.
+ * When moves overlap, no single reply knows the whole board, so the board is fetched again once they've all settled.
+ */
 export function useMoveDeal() {
   const client = useQueryClient();
+  const pending = useRef({ count: 0, overlapped: false });
   const mutation = useMutation({
     mutationFn: (move: Move) => api<Board>('POST', `/deals/${move.id}/move`, { stage: move.to, index: move.index }),
     onMutate: async (move) => {
+      pending.current.count += 1;
+      if (pending.current.count > 1) pending.current.overlapped = true;
       await client.cancelQueries({ queryKey: ['pipeline'] });
       const before = client.getQueryData<Board>(['pipeline']);
       if (before) client.setQueryData(['pipeline'], moveCard(before, move.id, move.to, move.index));
       return { before };
     },
     onSuccess: (board, move) => {
-      client.setQueryData(['pipeline'], board);
+      if (!pending.current.overlapped) client.setQueryData(['pipeline'], board);
       refreshAll(client, (key) => key[0] === 'pipeline');
       if (move.changedStage) toast.success(`Deal moved to ${stage(move.to).name}`);
     },
+    onSettled: () => {
+      pending.current.count -= 1;
+      if (pending.current.count === 0 && pending.current.overlapped) {
+        pending.current.overlapped = false;
+        client.invalidateQueries({ queryKey: ['pipeline'] });
+      }
+    },
     onError: (error, move, context) => {
-      if (context?.before) client.setQueryData(['pipeline'], context.before);
+      // Rolling back an overlapped move would also undo the others; the refetch in onSettled puts it right.
+      if (context?.before && !pending.current.overlapped) client.setQueryData(['pipeline'], context.before);
       toast.error(`The deal couldn't be moved. ${error.message}`, {
         action: { label: 'Try again', onClick: () => mutation.mutate(move) },
       });
