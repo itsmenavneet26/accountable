@@ -2,14 +2,23 @@ import { isOpen, OPEN_STAGES, stage, STAGES, STATUSES } from './stages';
 
 test('stages are in order with the spec probabilities', () => {
   expect(STAGES.map((s) => [s.key, s.name, s.probability])).toEqual([
-    ['new', 'New', 10], ['qualified', 'Qualified', 25], ['proposal', 'Proposal', 50],
-    ['negotiation', 'Negotiation', 75], ['won', 'Won', 100], ['lost', 'Lost', 0],
+    ['new', 'New', 10],
+    ['qualified', 'Qualified', 25],
+    ['proposal', 'Proposal', 50],
+    ['negotiation', 'Negotiation', 75],
+    ['won', 'Won', 100],
+    ['lost', 'Lost', 0],
   ]);
 });
 
 test('stage colors follow the brand order', () => {
   expect(STAGES.map((s) => s.fill)).toEqual([
-    'var(--info)', 'var(--tertiary)', 'var(--secondary)', 'var(--primary)', 'var(--primary-ink)', 'var(--ink-muted)',
+    'var(--info)',
+    'var(--tertiary)',
+    'var(--secondary)',
+    'var(--primary)',
+    'var(--primary-ink)',
+    'var(--ink-muted)',
   ]);
 });
 

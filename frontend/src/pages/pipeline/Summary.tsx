@@ -10,17 +10,25 @@ export function Summary({ board }: { board: Board }) {
       <div className="summary-figures">
         <div>
           <span className="t-label muted">Open pipeline</span>
-          <span className="num figure" data-testid="board-total">{money(board.open_total)}</span>
+          <span className="num figure" data-testid="board-total">
+            {money(board.open_total)}
+          </span>
         </div>
         <div>
           <span className="t-label muted">Expected revenue</span>
-          <span className="num figure" data-testid="board-expected">{money(board.open_expected)}</span>
+          <span className="num figure" data-testid="board-expected">
+            {money(board.open_expected)}
+          </span>
         </div>
       </div>
       <div className="split-wrap">
         {open.length > 0 ? (
           <>
-            <div className="split" role="img" aria-label={open.map((c) => `${c.name} ${percent((c.total / board.open_total) * 100)}`).join(', ')}>
+            <div
+              className="split"
+              role="img"
+              aria-label={open.map((c) => `${c.name} ${percent((c.total / board.open_total) * 100)}`).join(', ')}
+            >
               {open.map((c) => (
                 <span key={c.stage} style={{ flex: c.total, background: stage(c.stage).fill }} />
               ))}

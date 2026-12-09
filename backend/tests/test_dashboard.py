@@ -33,13 +33,18 @@ def test_figures_on_a_known_dataset(client):
     assert d["overdue_follow_ups"] == 1
 
     months = {m["month"]: m for m in d["months"]}
-    assert list(months)[0] == "2026-01" and list(months)[-1] == "2026-12"
+    assert next(iter(months)) == "2026-01" and list(months)[-1] == "2026-12"
     assert months["2026-12"] == {"month": "2026-12", "revenue": 10000, "won": 1, "lost": 0}
     assert months["2026-06"] == {"month": "2026-06", "revenue": 20000, "won": 1, "lost": 1}
 
     funnel = [(f["stage"], f["value"]) for f in d["funnel"]]
-    assert funnel == [("new", 176000), ("qualified", 175000), ("proposal", 175000),
-                      ("negotiation", 173000), ("won", 169000)]
+    assert funnel == [
+        ("new", 176000),
+        ("qualified", 175000),
+        ("proposal", 175000),
+        ("negotiation", 173000),
+        ("won", 169000),
+    ]
     assert d["funnel"][1]["share_of_previous"] == 99
 
     assert [f["description"] for f in d["follow_ups"]] == ["Overdue", "Today", "Soon"]

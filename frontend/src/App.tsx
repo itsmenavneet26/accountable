@@ -39,7 +39,11 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <Tooltip.Provider delayDuration={300}>
         <RouterProvider router={router} />
-        <Toaster position="bottom-right" duration={4000} toastOptions={{ unstyled: true, classNames: { toast: 'toast' } }} />
+        <Toaster
+          position="bottom-right"
+          duration={4000}
+          toastOptions={{ unstyled: true, classNames: { toast: 'toast' } }}
+        />
       </Tooltip.Provider>
     </QueryClientProvider>
   );

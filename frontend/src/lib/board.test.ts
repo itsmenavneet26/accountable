@@ -3,13 +3,38 @@ import { STAGES, type StageKey } from './stages';
 import { moveCard, withTotals } from './board';
 
 const deal = (id: number, stage: StageKey, value: number, probability: number): Deal => ({
-  id, name: `Deal ${id}`, organization_id: null, organization_name: null, contact_id: null, contact_name: null,
-  stage, value, probability, expected: (value * probability) / 100, close_date: null, late: false, position: 0,
+  id,
+  name: `Deal ${id}`,
+  organization_id: null,
+  organization_name: null,
+  contact_id: null,
+  contact_name: null,
+  stage,
+  value,
+  probability,
+  expected: (value * probability) / 100,
+  close_date: null,
+  late: false,
+  position: 0,
 });
 
 function board(): Board {
-  const deals = [deal(1, 'new', 1000, 10), deal(2, 'new', 2000, 10), deal(3, 'new', 3000, 10), deal(4, 'proposal', 4000, 60)];
-  return withTotals(STAGES.map((s) => ({ stage: s.key, name: s.name, count: 0, total: 0, expected: 0, deals: deals.filter((d) => d.stage === s.key) })));
+  const deals = [
+    deal(1, 'new', 1000, 10),
+    deal(2, 'new', 2000, 10),
+    deal(3, 'new', 3000, 10),
+    deal(4, 'proposal', 4000, 60),
+  ];
+  return withTotals(
+    STAGES.map((s) => ({
+      stage: s.key,
+      name: s.name,
+      count: 0,
+      total: 0,
+      expected: 0,
+      deals: deals.filter((d) => d.stage === s.key),
+    })),
+  );
 }
 const ids = (b: Board, s: StageKey) => b.columns.find((c) => c.stage === s)!.deals.map((d) => d.id);
 const col = (b: Board, s: StageKey) => b.columns.find((c) => c.stage === s)!;

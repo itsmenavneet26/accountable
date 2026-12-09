@@ -1,12 +1,17 @@
 import {
-  flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable,
-  type ColumnDef, type SortingState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type SortingState,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 declare module '@tanstack/react-table' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- TanStack's module augmentation must repeat ColumnMeta's type parameters, which the body doesn't use
   interface ColumnMeta<TData, TValue> {
     numeric?: boolean;
   }
@@ -14,7 +19,7 @@ declare module '@tanstack/react-table' {
 
 interface DataTableProps<T> {
   data: T[];
-  columns: ColumnDef<T, any>[];
+  columns: ColumnDef<T, unknown>[];
   label: string;
   searchLabel: string;
   onOpen: (row: T) => void;
@@ -25,7 +30,16 @@ interface DataTableProps<T> {
 }
 
 /** Search, sort both ways, and open a row with a click or Enter (R20, R24). `/` focuses the search box. */
-export function DataTable<T>({ data, columns, label, searchLabel, onOpen, actions, toolbar, noMatches = 'Nothing matches your search.' }: DataTableProps<T>) {
+export function DataTable<T>({
+  data,
+  columns,
+  label,
+  searchLabel,
+  onOpen,
+  actions,
+  toolbar,
+  noMatches = 'Nothing matches your search.',
+}: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [search, setSearch] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -42,6 +56,7 @@ export function DataTable<T>({ data, columns, label, searchLabel, onOpen, action
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- this project doesn't use the React Compiler; TanStack Table is the standard table library
   const table = useReactTable({
     data,
     columns,

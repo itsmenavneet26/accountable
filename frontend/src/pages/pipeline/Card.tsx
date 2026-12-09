@@ -59,6 +59,8 @@ export function SortableCard({ deal }: { deal: Deal }) {
       className={cardClass(deal, isDragging ? 'slot' : '')}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       {...attributes}
+      role="button"
+      tabIndex={0}
       {...listeners}
       onKeyDown={onKeyDown}
       onClick={open}

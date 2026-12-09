@@ -15,8 +15,11 @@ def contact_name(first: str | None, last: str | None) -> str | None:
 def entries_query() -> sa.Select:
     return (
         sa.select(activities, contacts.c.first_name, contacts.c.last_name, deals.c.name.label("deal_name"))
-        .select_from(activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-                     .outerjoin(deals, activities.c.deal_id == deals.c.id))
+        .select_from(
+            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
+                deals, activities.c.deal_id == deals.c.id
+            )
+        )
         .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
     )
 

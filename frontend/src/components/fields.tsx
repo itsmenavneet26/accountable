@@ -1,4 +1,11 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import {
+  forwardRef,
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
 import type { FieldError } from 'react-hook-form';
 
 interface FieldProps {
@@ -6,7 +13,12 @@ interface FieldProps {
   required?: boolean;
   error?: FieldError;
   help?: string;
-  children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string; 'aria-required'?: boolean }) => ReactNode;
+  children: (props: {
+    id: string;
+    'aria-invalid': boolean;
+    'aria-describedby'?: string;
+    'aria-required'?: boolean;
+  }) => ReactNode;
 }
 
 /** Label above, helper or error below, both 4px away. */
@@ -24,7 +36,12 @@ export function Field({ label, required, error, help, children }: FieldProps) {
           </span>
         )}
       </label>
-      {children({ id, 'aria-invalid': Boolean(error), 'aria-describedby': note ? noteId : undefined, 'aria-required': required || undefined })}
+      {children({
+        id,
+        'aria-invalid': Boolean(error),
+        'aria-describedby': note ? noteId : undefined,
+        'aria-required': required || undefined,
+      })}
       {note && (
         <p id={noteId} className={error ? 'field-error' : 'field-help'} role={error ? 'alert' : undefined}>
           {note}
@@ -38,10 +55,14 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   return <input ref={ref} className="input" {...props} />;
 });
 
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select(props, ref) {
-  return <select ref={ref} className="input" {...props} />;
-});
+export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
+  function Select(props, ref) {
+    return <select ref={ref} className="input" {...props} />;
+  },
+);
 
-export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function TextArea(props, ref) {
-  return <textarea ref={ref} className="input" rows={3} {...props} />;
-});
+export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
+  function TextArea(props, ref) {
+    return <textarea ref={ref} className="input" rows={3} {...props} />;
+  },
+);

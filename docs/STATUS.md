@@ -51,6 +51,7 @@ npm install
 - `npm run dev` starts Accountable. Open http://localhost:5173. The first start creates `data/accountable.db` with the sample data. Press Ctrl+C to stop.
 - `npm run seed` puts the sample data back. If you've changed anything since the last seed, it asks you to type yes first; `npm run seed -- --yes` skips the question.
 - `npm run reset:empty` empties the database, to start using Accountable for real. It asks first in the same way.
+- `npm run check` runs every check and test (see `AGENTS.md`); it needs gitleaks installed (`brew install gitleaks`).
 - `npm test` runs every test (see `AGENTS.md`). It needs nothing else running and never touches your data.
 - `npm run test:update-screenshots` saves new screenshot baselines, after a person has approved how the screens look.
 
@@ -77,3 +78,10 @@ npm install
 - The MVP's intent and plan moved to `docs/changes/mvp/`. Each future change gets its own `docs/changes/<branch name>/` with an `intent.md` and a `plan.md`.
 - `AGENTS.md` says to read `docs/spec.md` first and only the current change's folder. `docs/REVIEW.md` has a new pass that flags code `docs/spec.md` doesn't describe.
 - No code changed.
+
+## Harness: npm run check
+
+- `npm run check` runs Prettier and ESLint (recommended TypeScript, React Hooks and jsx-a11y rules, complexity 15) for the frontend, `ruff format`, `ruff check` (with C901 at 15) and `ty` for the backend, gitleaks across the working tree and history (`.gitleaks.toml` allows the git-ignored `.env`), then `npm test`. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting.
+- `npm test` now fails under 80% unit coverage: the backend is at 99% and the frontend at 99.6% statements and 96.7% branches, after 162 new Vitest tests for the API hooks, components, forms and every page.
+- The frontend moved to TypeScript 6.0, because ESLint's TypeScript support doesn't work with 7 yet.
+- What the checks found was fixed without weakening a rule: `any` types, functions over the complexity limit, `autoFocus` replaced by a focus hook, a ref read during render in the pipeline, non-null `!`s, and the backend's lint and type errors. Two inline disables remain, each with its reason: the React Compiler warning on TanStack Table's `useReactTable`, and TanStack's `ColumnMeta` augmentation.

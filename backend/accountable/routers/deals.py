@@ -35,9 +35,17 @@ def create_deal(body: schemas.DealIn):
         closed = deal_service.apply_closed_effects(conn, body.stage, body.contact_id)
         if body.close_date is None:
             values |= closed
-        deal_id = conn.execute(sa.insert(deals).values(
-            **values, value_cents=round(body.value * 100), position=0, created_at=now, updated_at=now,
-        )).inserted_primary_key[0]
+        deal_id = conn.execute(
+            sa.insert(deals)
+            .values(
+                **values,
+                value_cents=round(body.value * 100),
+                position=0,
+                created_at=now,
+                updated_at=now,
+            )
+            .returning(deals.c.id)
+        ).scalar_one()
         deal_service.put_on_top(conn, deal_id, body.stage)
         return _read(conn, deal_id)
 

@@ -23,9 +23,18 @@ export function EntryIcon({ entry }: { entry: Entry }) {
 
 /** The record an entry belongs to: its deal, or else its contact. */
 export function EntryRecord({ entry, hide }: { entry: Entry; hide?: 'deal' | 'contact' }) {
-  if (entry.deal_id && hide !== 'deal') return <Link className="link" to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>;
+  if (entry.deal_id && hide !== 'deal')
+    return (
+      <Link className="link" to={`/deals/${entry.deal_id}`}>
+        {entry.deal_name}
+      </Link>
+    );
   if (entry.contact_id && hide !== 'contact' && !entry.deal_id) {
-    return <Link className="link" to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>;
+    return (
+      <Link className="link" to={`/contacts/${entry.contact_id}`}>
+        {entry.contact_name}
+      </Link>
+    );
   }
   return null;
 }
@@ -34,10 +43,16 @@ export function FollowUp({ entry }: { entry: Entry }) {
   if (!entry.follow_up_date || entry.follow_up_days === null) return null;
   const full = date(entry.follow_up_date);
   if (entry.follow_up_done) return <DoneBadge>{`Follow-up done`}</DoneBadge>;
-  if (entry.follow_up_state === 'overdue') return <OverdueBadge title={full}>{dueIn(entry.follow_up_days)}</OverdueBadge>;
+  if (entry.follow_up_state === 'overdue')
+    return <OverdueBadge title={full}>{dueIn(entry.follow_up_days)}</OverdueBadge>;
   return (
     <span title={full}>
-      Follow-up {entry.follow_up_days === 0 ? 'today' : entry.follow_up_days === 1 ? 'tomorrow' : `in ${entry.follow_up_days} days`}
+      Follow-up{' '}
+      {entry.follow_up_days === 0
+        ? 'today'
+        : entry.follow_up_days === 1
+          ? 'tomorrow'
+          : `in ${entry.follow_up_days} days`}
     </span>
   );
 }
@@ -82,11 +97,20 @@ export function Timeline({ entries, hide }: { entries: Entry[]; hide: 'deal' | '
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
         title="Delete activity"
-        description={deleting && <>Deleting this {KIND_NAMES[deleting.kind].toLowerCase()}, “{deleting.description}”, can't be undone.</>}
+        description={
+          deleting && (
+            <>
+              Deleting this {KIND_NAMES[deleting.kind].toLowerCase()}, “{deleting.description}”, can't be undone.
+            </>
+          )
+        }
       >
         <DialogActions>
           <Button onClick={() => setDeleting(null)}>Cancel</Button>
-          <Button variant="destructive" onClick={() => deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}>
+          <Button
+            variant="destructive"
+            onClick={() => deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
+          >
             Delete activity
           </Button>
         </DialogActions>

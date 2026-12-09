@@ -3,8 +3,16 @@ import time
 
 import pytest
 
-PATHS = ["/api/organizations", "/api/contacts", "/api/deals", "/api/pipeline", "/api/dashboard",
-         "/api/organizations/1", "/api/contacts/1", "/api/deals/1"]
+PATHS = [
+    "/api/organizations",
+    "/api/contacts",
+    "/api/deals",
+    "/api/pipeline",
+    "/api/dashboard",
+    "/api/organizations/1",
+    "/api/contacts/1",
+    "/api/deals/1",
+]
 
 
 @pytest.mark.parametrize("path", PATHS)

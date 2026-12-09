@@ -12,10 +12,20 @@ from .db import get_engine, init_db, set_changed
 from .routers import activities, contacts, dashboard, deals, organizations, pipeline
 
 FIELD_NAMES = {
-    "name": "Name", "last_name": "Last name", "first_name": "First name", "email": "Email",
-    "value": "Value", "probability": "Probability", "stage": "Stage", "status": "Status",
-    "kind": "Type", "description": "Description", "close_date": "Close date",
-    "follow_up_date": "Follow-up date", "occurred_at": "Date", "index": "Position",
+    "name": "Name",
+    "last_name": "Last name",
+    "first_name": "First name",
+    "email": "Email",
+    "value": "Value",
+    "probability": "Probability",
+    "stage": "Stage",
+    "status": "Status",
+    "kind": "Type",
+    "description": "Description",
+    "close_date": "Close date",
+    "follow_up_date": "Follow-up date",
+    "occurred_at": "Date",
+    "index": "Position",
 }
 
 

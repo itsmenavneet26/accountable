@@ -1,4 +1,5 @@
 import io
+import itertools
 from datetime import date
 
 import pytest
@@ -12,10 +13,14 @@ TODAY = date(2026, 12, 4)
 
 def counts(engine):
     with engine.connect() as conn:
-        return {t.name: conn.execute(sa.select(sa.func.count()).select_from(t)).scalar_one()
-                for t in (organizations, contacts, deals)} | {
-            "activities": conn.execute(sa.select(sa.func.count()).select_from(activities)
-                                       .where(activities.c.kind != "stage_change")).scalar_one()}
+        return {
+            t.name: conn.execute(sa.select(sa.func.count()).select_from(t)).scalar_one()
+            for t in (organizations, contacts, deals)
+        } | {
+            "activities": conn.execute(
+                sa.select(sa.func.count()).select_from(activities).where(activities.c.kind != "stage_change")
+            ).scalar_one()
+        }
 
 
 def test_a_new_database_fills_itself(sample_client):
@@ -47,14 +52,16 @@ def test_won_deals_in_each_of_the_last_12_months():
 def test_stage_history_matches_each_deal():
     data = seed.sample_data(TODAY)
     for d in data["deals"]:
-        moves = sorted((a for a in data["activities"] if a["deal_id"] == d["id"] and a["kind"] == "stage_change"),
-                       key=lambda a: a["occurred_at"])
+        moves = sorted(
+            (a for a in data["activities"] if a["deal_id"] == d["id"] and a["kind"] == "stage_change"),
+            key=lambda a: a["occurred_at"],
+        )
         if d["stage"] == "new":
             assert moves == []
         else:
             assert moves[0]["from_stage"] == "new"
             assert moves[-1]["to_stage"] == d["stage"]
-            assert all(a["to_stage"] == b["from_stage"] for a, b in zip(moves, moves[1:]))
+            assert all(a["to_stage"] == b["from_stage"] for a, b in itertools.pairwise(moves))
 
 
 def test_won_deals_main_contacts_are_customers():

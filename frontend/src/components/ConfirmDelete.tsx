@@ -7,24 +7,40 @@ import { Dialog, DialogActions } from './Dialog';
 
 const LABELS: Record<RecordKind, string> = { organizations: 'Organization', contacts: 'Contact', deals: 'Deal' };
 
+const isAre = (n: number) => (n === 1 ? 'is' : 'are');
+
+function organizationImpact({ contacts = 0, deals = 0 }: Impact): string[] {
+  const kept = [contacts ? plural(contacts, 'contact') : '', deals ? plural(deals, 'deal') : '']
+    .filter(Boolean)
+    .join(' and ');
+  return kept ? [`Its ${kept} ${isAre(contacts + deals)} kept without an organization.`] : [];
+}
+
+function contactImpact({ activities = 0, deals = 0 }: Impact): string[] {
+  const parts: string[] = [];
+  if (activities) parts.push(`Its ${plural(activities, 'activity', 'activities')} ${isAre(activities)} deleted.`);
+  if (deals) parts.push(`Its ${plural(deals, 'deal')} ${isAre(deals)} kept without a main contact.`);
+  return parts;
+}
+
+function dealImpact({ activities = 0, stage_changes = 0 }: Impact): string[] {
+  const history = stage_changes > 0;
+  if (activities && history)
+    return [`Its ${plural(activities, 'activity', 'activities')} and stage history are deleted.`];
+  if (activities) return [`Its ${plural(activities, 'activity', 'activities')} ${isAre(activities)} deleted.`];
+  if (history) return ['Its stage history is deleted.'];
+  return [];
+}
+
+const IMPACTS: Record<RecordKind, (impact: Impact) => string[]> = {
+  organizations: organizationImpact,
+  contacts: contactImpact,
+  deals: dealImpact,
+};
+
 /** What deleting does to the linked records, with the real counts (R26). */
 export function impactText(kind: RecordKind, impact: Impact): string {
-  const parts: string[] = [];
-  if (kind === 'organizations') {
-    const kept = [impact.contacts ? plural(impact.contacts, 'contact') : '', impact.deals ? plural(impact.deals, 'deal') : '']
-      .filter(Boolean)
-      .join(' and ');
-    if (kept) parts.push(`Its ${kept} ${impact.contacts! + impact.deals! === 1 ? 'is' : 'are'} kept without an organization.`);
-  } else if (kind === 'contacts') {
-    if (impact.activities) parts.push(`Its ${plural(impact.activities, 'activity', 'activities')} ${impact.activities === 1 ? 'is' : 'are'} deleted.`);
-    if (impact.deals) parts.push(`Its ${plural(impact.deals, 'deal')} ${impact.deals === 1 ? 'is' : 'are'} kept without a main contact.`);
-  } else {
-    const n = impact.activities ?? 0;
-    const history = (impact.stage_changes ?? 0) > 0;
-    if (n && history) parts.push(`Its ${plural(n, 'activity', 'activities')} and stage history are deleted.`);
-    else if (n) parts.push(`Its ${plural(n, 'activity', 'activities')} ${n === 1 ? 'is' : 'are'} deleted.`);
-    else if (history) parts.push('Its stage history is deleted.');
-  }
+  const parts = IMPACTS[kind](impact);
   return parts.length ? parts.join(' ') : 'Nothing else is linked to it.';
 }
 

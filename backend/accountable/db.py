@@ -9,7 +9,8 @@ from . import config
 metadata = sa.MetaData()
 
 organizations = sa.Table(
-    "organizations", metadata,
+    "organizations",
+    metadata,
     sa.Column("id", sa.Integer, primary_key=True),
     sa.Column("name", sa.String, nullable=False),
     sa.Column("website", sa.String, nullable=False, default=""),
@@ -20,7 +21,8 @@ organizations = sa.Table(
 )
 
 contacts = sa.Table(
-    "contacts", metadata,
+    "contacts",
+    metadata,
     sa.Column("id", sa.Integer, primary_key=True),
     sa.Column("first_name", sa.String, nullable=False, default=""),
     sa.Column("last_name", sa.String, nullable=False),
@@ -34,7 +36,8 @@ contacts = sa.Table(
 )
 
 deals = sa.Table(
-    "deals", metadata,
+    "deals",
+    metadata,
     sa.Column("id", sa.Integer, primary_key=True),
     sa.Column("name", sa.String, nullable=False),
     sa.Column("organization_id", sa.Integer, sa.ForeignKey("organizations.id"), nullable=True, index=True),
@@ -50,7 +53,8 @@ deals = sa.Table(
 )
 
 activities = sa.Table(
-    "activities", metadata,
+    "activities",
+    metadata,
     sa.Column("id", sa.Integer, primary_key=True),
     sa.Column("kind", sa.String, nullable=False),  # note, call, email, stage_change
     sa.Column("contact_id", sa.Integer, sa.ForeignKey("contacts.id"), nullable=True, index=True),
@@ -67,7 +71,8 @@ activities = sa.Table(
 
 # One row, key "changed": "1" once anything is written after the last seed or empty.
 meta = sa.Table(
-    "meta", metadata,
+    "meta",
+    metadata,
     sa.Column("key", sa.String, primary_key=True),
     sa.Column("value", sa.String, nullable=False),
 )
@@ -90,6 +95,7 @@ def init_db() -> None:
     metadata.create_all(engine)
     if is_new:
         from .seed import load
+
         load(engine, sample=True)
 
 

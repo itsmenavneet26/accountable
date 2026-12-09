@@ -18,6 +18,7 @@ def fresh_db(tmp_path, monkeypatch):
 @pytest.fixture
 def engine(fresh_db):
     from accountable.db import get_engine, metadata, set_changed
+
     engine = get_engine()
     metadata.create_all(engine)
     with engine.begin() as conn:
@@ -29,6 +30,7 @@ def engine(fresh_db):
 def client(engine):
     """An app on an empty database (the file exists, so it isn't seeded)."""
     from accountable.main import app
+
     with TestClient(app) as c:
         yield c
 
@@ -37,5 +39,6 @@ def client(engine):
 def sample_client(fresh_db):
     """An app on a new database, which seeds itself."""
     from accountable.main import app
+
     with TestClient(app) as c:
         yield c

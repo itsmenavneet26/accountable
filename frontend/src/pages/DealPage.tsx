@@ -33,23 +33,41 @@ export function DealPage() {
       <PageHeader
         title={d.name}
         description={withWhom ? `A deal with ${withWhom}.` : 'A deal with no organization or contact yet.'}
-        action={<Button variant="primary" icon={MessageSquarePlus} onClick={() => setLogging(true)}>Log activity</Button>}
+        action={
+          <Button variant="primary" icon={MessageSquarePlus} onClick={() => setLogging(true)}>
+            Log activity
+          </Button>
+        }
       />
       <div className="grid-12">
         <DetailsPanel label="deal" onEdit={() => setEditing(true)} onDelete={() => setDeleting(true)}>
           <div>
-            <dt><label htmlFor="deal-stage">Stage</label></dt>
+            <dt>
+              <label htmlFor="deal-stage">Stage</label>
+            </dt>
             <dd>
-              <Select id="deal-stage" value={d.stage} onChange={(e) => changeStage.mutate({ id: d.id, to: e.target.value as StageKey })}>
+              <Select
+                id="deal-stage"
+                value={d.stage}
+                onChange={(e) => changeStage.mutate({ id: d.id, to: e.target.value as StageKey })}
+              >
                 {STAGES.map((s) => (
-                  <option key={s.key} value={s.key}>{s.name}</option>
+                  <option key={s.key} value={s.key}>
+                    {s.name}
+                  </option>
                 ))}
               </Select>
             </dd>
           </div>
-          <Detail label="Value"><span className="num">{money(d.value)}</span></Detail>
-          <Detail label="Probability of close"><span className="num">{percent(d.probability)}</span></Detail>
-          <Detail label="Expected revenue"><span className="num">{money(d.expected)}</span></Detail>
+          <Detail label="Value">
+            <span className="num">{money(d.value)}</span>
+          </Detail>
+          <Detail label="Probability of close">
+            <span className="num">{percent(d.probability)}</span>
+          </Detail>
+          <Detail label="Expected revenue">
+            <span className="num">{money(d.expected)}</span>
+          </Detail>
           <Detail label="Close date">
             {d.close_date && (
               <span className="cell-with-badge">
@@ -58,17 +76,37 @@ export function DealPage() {
             )}
           </Detail>
           <Detail label="Organization">
-            {d.organization_id && <Link className="link" to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>}
+            {d.organization_id && (
+              <Link className="link" to={`/organizations/${d.organization_id}`}>
+                {d.organization_name}
+              </Link>
+            )}
           </Detail>
           <Detail label="Main contact">
-            {d.contact_id && <Link className="link" to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link>}
+            {d.contact_id && (
+              <Link className="link" to={`/contacts/${d.contact_id}`}>
+                {d.contact_name}
+              </Link>
+            )}
           </Detail>
         </DetailsPanel>
-        <Panel title="Timeline" description="Activities and stage changes on this deal, newest first." className="span-8">
+        <Panel
+          title="Timeline"
+          description="Activities and stage changes on this deal, newest first."
+          className="span-8"
+        >
           {d.timeline.length ? (
             <Timeline entries={d.timeline} hide="deal" />
           ) : (
-            <EmptyState compact line="Notes, calls, emails and stage changes on this deal will show here." action={<Button icon={MessageSquarePlus} onClick={() => setLogging(true)}>Log the first activity</Button>} />
+            <EmptyState
+              compact
+              line="Notes, calls, emails and stage changes on this deal will show here."
+              action={
+                <Button icon={MessageSquarePlus} onClick={() => setLogging(true)}>
+                  Log the first activity
+                </Button>
+              }
+            />
           )}
         </Panel>
       </div>

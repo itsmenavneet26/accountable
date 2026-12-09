@@ -27,8 +27,11 @@ def list_organizations():
 def create_organization(body: schemas.OrganizationIn):
     now = clock.now()
     with get_engine().begin() as conn:
-        org_id = conn.execute(sa.insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now)
-                              ).inserted_primary_key[0]
+        org_id = conn.execute(
+            sa.insert(organizations)
+            .values(**body.model_dump(), created_at=now, updated_at=now)
+            .returning(organizations.c.id)
+        ).scalar_one()
         return _read(conn, org_id)
 
 
@@ -45,8 +48,9 @@ def update_organization(org_id: int, body: schemas.OrganizationPatch):
         # Every field is required in the database, so a null means "leave it as it is".
         values = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
         if values:
-            conn.execute(sa.update(organizations).where(organizations.c.id == org_id)
-                         .values(**values, updated_at=clock.now()))
+            conn.execute(
+                sa.update(organizations).where(organizations.c.id == org_id).values(**values, updated_at=clock.now())
+            )
         return _read(conn, org_id)
 
 

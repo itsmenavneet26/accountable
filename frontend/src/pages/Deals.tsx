@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, SkeletonRows } from '../components/States';
 import { DealDialog } from '../forms/DealDialog';
 import { closeColumn, nameColumn, probabilityColumn, stageColumn, valueColumn } from './dealColumns';
 
-const columns: ColumnDef<Deal, any>[] = [
+const columns: ColumnDef<Deal, unknown>[] = [
   nameColumn,
   { accessorFn: (d) => d.organization_name ?? '', id: 'organization', header: 'Organization' },
   { accessorFn: (d) => d.contact_name ?? '', id: 'contact', header: 'Main contact' },
@@ -35,17 +35,28 @@ export function Deals() {
       <PageHeader
         title="Deals"
         description="Every potential sale, with its stage, value and close date. Late deals are marked Overdue."
-        action={<Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>Add deal</Button>}
+        action={
+          <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>
+            Add deal
+          </Button>
+        }
       />
       <Panel>
         {deals.isPending ? (
           <SkeletonRows />
         ) : deals.isError ? (
-          <ErrorState message={`The deals couldn't be loaded. ${deals.error.message}`} onRetry={() => deals.refetch()} />
+          <ErrorState
+            message={`The deals couldn't be loaded. ${deals.error.message}`}
+            onRetry={() => deals.refetch()}
+          />
         ) : deals.data.length === 0 ? (
           <EmptyState
             line="Your potential sales will be listed here."
-            action={<Button icon={Plus} onClick={() => setAdding(true)}>Add your first deal</Button>}
+            action={
+              <Button icon={Plus} onClick={() => setAdding(true)}>
+                Add your first deal
+              </Button>
+            }
           />
         ) : (
           <DataTable

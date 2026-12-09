@@ -27,5 +27,9 @@ def test_history_stays_with_the_contact_it_happened_with(client):
     log(client, "With the first", deal_id=d["id"])
     client.patch(f"/api/deals/{d['id']}", json={"contact_id": second["id"]})
     log(client, "With the second", deal_id=d["id"])
-    assert [e["description"] for e in client.get(f"/api/contacts/{first['id']}").json()["timeline"]] == ["With the first"]
-    assert [e["description"] for e in client.get(f"/api/contacts/{second['id']}").json()["timeline"]] == ["With the second"]
+    assert [e["description"] for e in client.get(f"/api/contacts/{first['id']}").json()["timeline"]] == [
+        "With the first"
+    ]
+    assert [e["description"] for e in client.get(f"/api/contacts/{second['id']}").json()["timeline"]] == [
+        "With the second"
+    ]

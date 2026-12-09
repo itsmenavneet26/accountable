@@ -14,7 +14,11 @@ def _read(conn, activity_id: int) -> dict:
 
 
 def _editable(conn, activity_id: int) -> None:
-    kind = None if not 1 <= activity_id <= MAX_ID else conn.execute(sa.select(activities.c.kind).where(activities.c.id == activity_id)).scalar()
+    kind = (
+        None
+        if not 1 <= activity_id <= MAX_ID
+        else conn.execute(sa.select(activities.c.kind).where(activities.c.id == activity_id)).scalar()
+    )
     if kind is None:
         raise HTTPException(404, "This activity doesn't exist. It may have been deleted.")
     if kind == "stage_change":
@@ -32,11 +36,20 @@ def log_activity(body: schemas.ActivityIn):
         values = body.model_dump()
         if body.deal_id is not None:
             # Concern 5: the activity stays with the deal's main contact at this moment.
-            values["contact_id"] = conn.execute(sa.select(deals.c.contact_id).where(deals.c.id == body.deal_id)).scalar()
+            values["contact_id"] = conn.execute(
+                sa.select(deals.c.contact_id).where(deals.c.id == body.deal_id)
+            ).scalar()
         values["occurred_at"] = body.occurred_at or now
-        activity_id = conn.execute(sa.insert(activities).values(
-            **values, follow_up_done=False, created_at=now, updated_at=now,
-        )).inserted_primary_key[0]
+        activity_id = conn.execute(
+            sa.insert(activities)
+            .values(
+                **values,
+                follow_up_done=False,
+                created_at=now,
+                updated_at=now,
+            )
+            .returning(activities.c.id)
+        ).scalar_one()
         return _read(conn, activity_id)
 
 
@@ -49,8 +62,9 @@ def update_activity(activity_id: int, body: schemas.ActivityPatch):
             if required in values and values[required] is None:
                 values.pop(required)
         if values:
-            conn.execute(sa.update(activities).where(activities.c.id == activity_id)
-                         .values(**values, updated_at=clock.now()))
+            conn.execute(
+                sa.update(activities).where(activities.c.id == activity_id).values(**values, updated_at=clock.now())
+            )
         return _read(conn, activity_id)
 
 

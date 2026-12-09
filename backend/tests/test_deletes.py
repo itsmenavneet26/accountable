@@ -41,7 +41,7 @@ def test_deleting_a_deal_deletes_its_activities_and_stage_history(client):
 
 
 def test_deleting_a_deal_closes_the_gap_in_its_column(client):
-    a, b, c = deal(client, "A"), deal(client, "B"), deal(client, "C")
+    _, b, _ = deal(client, "A"), deal(client, "B"), deal(client, "C")
     client.delete(f"/api/deals/{b['id']}")
     board = client.get("/api/pipeline").json()
     assert [d["position"] for d in board["columns"][0]["deals"]] == [0, 1]

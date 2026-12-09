@@ -30,6 +30,7 @@ class Strict(BaseModel):
 
 # Requests
 
+
 class OrganizationIn(Strict):
     name: Required
     website: Text = ""
@@ -107,6 +108,7 @@ class ActivityPatch(Strict):
 
 
 # Responses
+
 
 class Organization(BaseModel):
     id: int

@@ -1,6 +1,20 @@
 import {
-  closestCenter, closestCorners, DndContext, pointerWithin, rectIntersection, DragOverlay, KeyboardSensor, PointerSensor, useSensor, useSensors,
-  type Announcements, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent, type UniqueIdentifier,
+  closestCenter,
+  closestCorners,
+  DndContext,
+  pointerWithin,
+  rectIntersection,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+  type UniqueIdentifier,
 } from '@dnd-kit/core';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { Plus } from 'lucide-react';
@@ -22,6 +36,12 @@ type Items = Record<StageKey, number[]>;
 const itemsOf = (board: Board): Items =>
   Object.fromEntries(board.columns.map((c) => [c.stage, c.deals.map((d) => d.id)])) as Items;
 
+/** The column a card or column id belongs to on the given board. */
+const stageOf = (id: UniqueIdentifier, from: Items): StageKey | undefined => {
+  if (typeof id === 'string' && id.startsWith('column-')) return id.slice(7) as StageKey;
+  return (Object.keys(from) as StageKey[]).find((k) => from[k].includes(Number(id)));
+};
+
 export function Pipeline() {
   const pipeline = usePipeline();
   const [adding, setAdding] = useState<StageKey | null>(null);
@@ -31,20 +51,31 @@ export function Pipeline() {
       <PageHeader
         title="Pipeline"
         description="Drag a deal to change its stage or its place in a column. The totals change as soon as it lands."
-        action={<Button variant="primary" icon={Plus} onClick={() => setAdding('new')}>Add deal</Button>}
+        action={
+          <Button variant="primary" icon={Plus} onClick={() => setAdding('new')}>
+            Add deal
+          </Button>
+        }
       />
       {pipeline.isPending ? (
         <>
-          <div className="panel pipeline-summary"><Skeleton height={56} /></div>
+          <div className="panel pipeline-summary">
+            <Skeleton height={56} />
+          </div>
           <div className="board">
             {STAGES.map((s) => (
-              <div key={s.key} className="column"><Skeleton height={320} /></div>
+              <div key={s.key} className="column">
+                <Skeleton height={320} />
+              </div>
             ))}
           </div>
         </>
       ) : pipeline.isError ? (
         <Panel>
-          <ErrorState message={`The pipeline couldn't be loaded. ${pipeline.error.message}`} onRetry={() => pipeline.refetch()} />
+          <ErrorState
+            message={`The pipeline couldn't be loaded. ${pipeline.error.message}`}
+            onRetry={() => pipeline.refetch()}
+          />
         </Panel>
       ) : (
         <>
@@ -70,7 +101,10 @@ function BoardView({ board, onAdd }: { board: Board; onAdd: (stage: StageKey) =>
   };
   const [activeId, setActiveId] = useState<number | null>(null);
   const [byKeyboard, setByKeyboard] = useState(false);
-  const deals = useMemo(() => new Map<number, Deal>(board.columns.flatMap((c) => c.deals.map((d) => [d.id, d]))), [board]);
+  const deals = useMemo(
+    () => new Map<number, Deal>(board.columns.flatMap((c) => c.deals.map((d) => [d.id, d]))),
+    [board],
+  );
   const current = items ?? itemsOf(board);
   const latest = () => itemsRef.current ?? itemsOf(board);
 
@@ -81,11 +115,6 @@ function BoardView({ board, onAdd }: { board: Board; onAdd: (stage: StageKey) =>
       keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] },
     }),
   );
-
-  const containerOf = (id: UniqueIdentifier, from: Items = latest()): StageKey | undefined => {
-    if (typeof id === 'string' && id.startsWith('column-')) return id.slice(7) as StageKey;
-    return (Object.keys(from) as StageKey[]).find((k) => from[k].includes(Number(id)));
-  };
 
   // Prefer the card under the pointer; in the gaps of a column, the nearest card in it; an empty column itself.
   const collisionDetection: CollisionDetection = (args) => {
@@ -111,29 +140,34 @@ function BoardView({ board, onAdd }: { board: Board; onAdd: (stage: StageKey) =>
   const onDragOver = ({ active, over }: DragOverEvent) => {
     const prev = itemsRef.current;
     if (!over || !prev) return;
-    const from = containerOf(active.id, prev);
-    const to = containerOf(over.id, prev);
+    const from = stageOf(active.id, prev);
+    const to = stageOf(over.id, prev);
     if (!from || !to || from === to) return;
     const id = Number(active.id);
     const target = prev[to];
     const overIndex = target.indexOf(Number(over.id));
     const index = overIndex >= 0 ? overIndex : target.length;
-    setItems({ ...prev, [from]: prev[from].filter((x) => x !== id), [to]: [...target.slice(0, index), id, ...target.slice(index)] });
+    setItems({
+      ...prev,
+      [from]: prev[from].filter((x) => x !== id),
+      [to]: [...target.slice(0, index), id, ...target.slice(index)],
+    });
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     const id = Number(active.id);
     const original = itemsOf(board);
-    const startStage = containerOf(id, original)!;
+    const startStage = stageOf(id, original);
     const now = latest();
     let final = now;
-    const to = over ? containerOf(over.id, now) : undefined;
+    const to = over ? stageOf(over.id, now) : undefined;
     droppedIn.current = to;
-    if (over && to) {
+    if (over && to && startStage) {
       const list = now[to];
       const oldIndex = list.indexOf(id);
       const overIndex = list.indexOf(Number(over.id));
-      if (oldIndex >= 0 && overIndex >= 0 && oldIndex !== overIndex) final = { ...now, [to]: arrayMove(list, oldIndex, overIndex) };
+      if (oldIndex >= 0 && overIndex >= 0 && oldIndex !== overIndex)
+        final = { ...now, [to]: arrayMove(list, oldIndex, overIndex) };
       const index = final[to].indexOf(id);
       if (to !== startStage || index !== original[startStage].indexOf(id)) {
         move.mutate({ id, to, index, changedStage: to !== startStage });
@@ -150,13 +184,20 @@ function BoardView({ board, onAdd }: { board: Board; onAdd: (stage: StageKey) =>
 
   const name = (id: UniqueIdentifier) => deals.get(Number(id))?.name ?? 'The deal';
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${name(active.id)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
-    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is over ${stage(containerOf(over.id) ?? 'new').name}.` : undefined),
-    onDragEnd: ({ active }) => (droppedIn.current ? `${name(active.id)} dropped in ${stage(droppedIn.current).name}.` : `${name(active.id)} was not moved.`),
+    onDragStart: ({ active }) =>
+      `Picked up ${name(active.id)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${name(active.id)} is over ${stage(stageOf(over.id, latest()) ?? 'new').name}.` : undefined,
+    onDragEnd: ({ active }) =>
+      droppedIn.current
+        ? `${name(active.id)} dropped in ${stage(droppedIn.current).name}.`
+        : `${name(active.id)} was not moved.`,
     onDragCancel: ({ active }) => `Moving ${name(active.id)} was cancelled.`,
   };
 
   const active = activeId !== null ? deals.get(activeId) : undefined;
+  // While dragging, the lifted card takes the look of the column it is over.
+  const lifted = active && { ...active, stage: stageOf(active.id, current) ?? active.stage };
 
   return (
     <DndContext
@@ -166,22 +207,28 @@ function BoardView({ board, onAdd }: { board: Board; onAdd: (stage: StageKey) =>
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
       onDragCancel={onDragCancel}
-      accessibility={{ announcements, screenReaderInstructions: { draggable: 'Press Enter to open the deal. To move it, press Space, use the arrow keys, then press Space again to drop it or Escape to cancel.' } }}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: {
+          draggable:
+            'Press Enter to open the deal. To move it, press Space, use the arrow keys, then press Space again to drop it or Escape to cancel.',
+        },
+      }}
     >
       <div className="board">
         {board.columns.map((column) => (
           <Column
             key={column.stage}
             column={column}
-            deals={current[column.stage].map((id) => deals.get(id)!).filter(Boolean)}
+            deals={current[column.stage].flatMap((id) => deals.get(id) ?? [])}
             onAdd={() => onAdd(column.stage)}
           />
         ))}
       </div>
       <DragOverlay>
-        {active && (
-          <div className={cardClass({ ...active, stage: containerOf(active.id) ?? active.stage }, byKeyboard ? 'lifted' : 'lifted tilted')}>
-            <CardBody deal={{ ...active, stage: containerOf(active.id) ?? active.stage }} />
+        {lifted && (
+          <div className={cardClass(lifted, byKeyboard ? 'lifted' : 'lifted tilted')}>
+            <CardBody deal={lifted} />
           </div>
         )}
       </DragOverlay>

@@ -6,7 +6,13 @@ import { Panel } from '../components/Panel';
 import { ErrorState, Skeleton } from '../components/States';
 
 /** Loading and error states shared by the three record pages. */
-export function RecordState({ query, label }: { query: { isPending: boolean; isError: boolean; error: Error | null; refetch: () => void }; label: string }) {
+export function RecordState({
+  query,
+  label,
+}: {
+  query: { isPending: boolean; isError: boolean; error: Error | null; refetch: () => void };
+  label: string;
+}) {
   if (query.isPending) {
     return (
       <>
@@ -16,8 +22,12 @@ export function RecordState({ query, label }: { query: { isPending: boolean; isE
           </div>
         </div>
         <div className="grid-12">
-          <div className="panel span-4"><Skeleton height={240} /></div>
-          <div className="panel span-8"><Skeleton height={320} /></div>
+          <div className="panel span-4">
+            <Skeleton height={240} />
+          </div>
+          <div className="panel span-8">
+            <Skeleton height={320} />
+          </div>
         </div>
       </>
     );
@@ -32,13 +42,27 @@ export function RecordState({ query, label }: { query: { isPending: boolean; isE
   );
 }
 
-export function DetailsPanel({ children, onEdit, onDelete, label }: { children: ReactNode; onEdit: () => void; onDelete: () => void; label: string }) {
+export function DetailsPanel({
+  children,
+  onEdit,
+  onDelete,
+  label,
+}: {
+  children: ReactNode;
+  onEdit: () => void;
+  onDelete: () => void;
+  label: string;
+}) {
   return (
     <Panel title="Details" className="span-4">
       <dl className="details">{children}</dl>
       <div className="details-actions">
-        <Button icon={Pencil} onClick={onEdit}>Edit {label}</Button>
-        <Button variant="ghost" icon={Trash2} onClick={onDelete}>Delete {label}</Button>
+        <Button icon={Pencil} onClick={onEdit}>
+          Edit {label}
+        </Button>
+        <Button variant="ghost" icon={Trash2} onClick={onDelete}>
+          Delete {label}
+        </Button>
       </div>
     </Panel>
   );

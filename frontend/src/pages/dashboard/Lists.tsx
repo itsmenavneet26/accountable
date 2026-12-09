@@ -7,10 +7,20 @@ import { EntryIcon, EntryRecord } from '../../components/Entries';
 import { EmptyState } from '../../components/States';
 import { date, dueIn } from '../../lib/format';
 
+/** When a follow-up is due, in words. Every follow-up has a date, so it has a number of days. */
+function due(entry: Entry): string {
+  return entry.follow_up_days === null ? '' : dueIn(entry.follow_up_days);
+}
+
 export function FollowUps({ entries }: { entries: Entry[] }) {
   const markDone = useMarkDone();
   if (!entries.length) {
-    return <EmptyState compact line="Nothing to follow up. Give an activity a follow-up date and it shows here until it's done." />;
+    return (
+      <EmptyState
+        compact
+        line="Nothing to follow up. Give an activity a follow-up date and it shows here until it's done."
+      />
+    );
   }
   return (
     <ul className="list" aria-label="Follow-ups">
@@ -22,14 +32,20 @@ export function FollowUps({ entries }: { entries: Entry[] }) {
             <div className="meta t-small">
               <EntryRecord entry={entry} />
               {entry.follow_up_state === 'overdue' ? (
-                <OverdueBadge title={date(entry.follow_up_date)}>{dueIn(entry.follow_up_days!)}</OverdueBadge>
+                <OverdueBadge title={date(entry.follow_up_date)}>{due(entry)}</OverdueBadge>
               ) : (
-                <span title={date(entry.follow_up_date)}>{dueIn(entry.follow_up_days!)}</span>
+                <span title={date(entry.follow_up_date)}>{due(entry)}</span>
               )}
             </div>
           </div>
           <div className="end">
-            <Button variant="ghost" compact icon={Check} onClick={() => markDone.mutate(entry)} aria-label={`Mark done: ${entry.description}`}>
+            <Button
+              variant="ghost"
+              compact
+              icon={Check}
+              onClick={() => markDone.mutate(entry)}
+              aria-label={`Mark done: ${entry.description}`}
+            >
               Mark done
             </Button>
           </div>

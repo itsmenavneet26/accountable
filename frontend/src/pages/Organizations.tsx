@@ -13,13 +13,19 @@ import { EmptyState, ErrorState, SkeletonRows } from '../components/States';
 import { OrganizationDialog } from '../forms/OrganizationDialog';
 import { money } from '../lib/format';
 
-const columns: ColumnDef<Organization, any>[] = [
-  { accessorKey: 'name', header: 'Name', cell: (c) => <strong>{c.getValue()}</strong> },
+const columns: ColumnDef<Organization, unknown>[] = [
+  { accessorKey: 'name', header: 'Name', cell: (c) => <strong>{c.row.original.name}</strong> },
   { accessorKey: 'industry', header: 'Industry' },
   { accessorKey: 'website', header: 'Website' },
   { accessorKey: 'contact_count', header: 'Contacts', meta: { numeric: true } },
   { accessorKey: 'open_deal_count', header: 'Open deals', meta: { numeric: true } },
-  { accessorKey: 'open_value', header: 'Open pipeline', meta: { numeric: true }, cell: (c) => money(c.getValue()), enableGlobalFilter: false },
+  {
+    accessorKey: 'open_value',
+    header: 'Open pipeline',
+    meta: { numeric: true },
+    cell: (c) => money(c.row.original.open_value),
+    enableGlobalFilter: false,
+  },
 ];
 
 export function Organizations() {
@@ -34,17 +40,28 @@ export function Organizations() {
       <PageHeader
         title="Organizations"
         description="The companies you do business with. Open one to see its contacts and deals."
-        action={<Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>Add organization</Button>}
+        action={
+          <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>
+            Add organization
+          </Button>
+        }
       />
       <Panel>
         {organizations.isPending ? (
           <SkeletonRows />
         ) : organizations.isError ? (
-          <ErrorState message={`The organizations couldn't be loaded. ${organizations.error.message}`} onRetry={() => organizations.refetch()} />
+          <ErrorState
+            message={`The organizations couldn't be loaded. ${organizations.error.message}`}
+            onRetry={() => organizations.refetch()}
+          />
         ) : organizations.data.length === 0 ? (
           <EmptyState
             line="The companies you sell to will be listed here."
-            action={<Button icon={Plus} onClick={() => setAdding(true)}>Add your first organization</Button>}
+            action={
+              <Button icon={Plus} onClick={() => setAdding(true)}>
+                Add your first organization
+              </Button>
+            }
           />
         ) : (
           <DataTable
@@ -63,7 +80,11 @@ export function Organizations() {
         )}
       </Panel>
       <OrganizationDialog open={adding} onClose={() => setAdding(false)} />
-      <OrganizationDialog open={editing !== null} organization={editing ?? undefined} onClose={() => setEditing(null)} />
+      <OrganizationDialog
+        open={editing !== null}
+        organization={editing ?? undefined}
+        onClose={() => setEditing(null)}
+      />
       <ConfirmDelete kind="organizations" record={deleting} onClose={() => setDeleting(null)} />
     </>
   );

@@ -24,8 +24,9 @@ def apply_closed_effects(conn: sa.Connection, stage: str, contact_id: int | None
     if stage in rules.CLOSED_STAGES:
         values["close_date"] = clock.today()
     if stage == "won" and contact_id is not None:
-        conn.execute(sa.update(contacts).where(contacts.c.id == contact_id)
-                     .values(status="customer", updated_at=clock.now()))
+        conn.execute(
+            sa.update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=clock.now())
+        )
     return values
 
 
@@ -38,12 +39,21 @@ def change_stage(conn: sa.Connection, deal_id: int, new_stage: str) -> None:
     values = {"stage": new_stage, "probability": rules.default_probability(new_stage), "updated_at": now}
     values |= apply_closed_effects(conn, new_stage, deal.contact_id)
     conn.execute(sa.update(deals).where(deals.c.id == deal_id).values(**values))
-    conn.execute(sa.insert(activities).values(
-        kind="stage_change", deal_id=deal_id, contact_id=deal.contact_id,
-        description=f"Moved from {rules.STAGE_NAMES[deal.stage]} to {rules.STAGE_NAMES[new_stage]}",
-        from_stage=deal.stage, to_stage=new_stage, occurred_at=now,
-        follow_up_date=None, follow_up_done=False, created_at=now, updated_at=now,
-    ))
+    conn.execute(
+        sa.insert(activities).values(
+            kind="stage_change",
+            deal_id=deal_id,
+            contact_id=deal.contact_id,
+            description=f"Moved from {rules.STAGE_NAMES[deal.stage]} to {rules.STAGE_NAMES[new_stage]}",
+            from_stage=deal.stage,
+            to_stage=new_stage,
+            occurred_at=now,
+            follow_up_date=None,
+            follow_up_done=False,
+            created_at=now,
+            updated_at=now,
+        )
+    )
 
 
 def move(conn: sa.Connection, deal_id: int, stage: str, index: int) -> None:

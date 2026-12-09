@@ -8,6 +8,7 @@ import { Dialog, DialogActions } from '../components/Dialog';
 import { Field, Input, Select } from '../components/fields';
 import { stage, STAGES, type StageKey } from '../lib/stages';
 import { dealSchema, dollars, idOrNull, type DealValues } from './schemas';
+import { useAutoFocus } from './useAutoFocus';
 
 interface Props {
   open: boolean;
@@ -31,37 +32,58 @@ export function DealDialog({ open, onClose, deal, preset }: Props) {
   );
 }
 
+/** The form's starting values: the deal's own, or a new deal from the preset, at its stage's probability. */
+function dealValues(deal: Deal | undefined, preset: Props['preset']): DealValues {
+  if (deal) {
+    return {
+      name: deal.name,
+      organization_id: String(deal.organization_id ?? preset?.organization_id ?? ''),
+      contact_id: String(deal.contact_id ?? preset?.contact_id ?? ''),
+      stage: deal.stage,
+      value: String(deal.value),
+      probability: String(deal.probability),
+      close_date: deal.close_date ?? '',
+    };
+  }
+  const initialStage = preset?.stage ?? 'new';
+  return {
+    name: '',
+    organization_id: String(preset?.organization_id ?? ''),
+    contact_id: String(preset?.contact_id ?? ''),
+    stage: initialStage,
+    value: '',
+    probability: String(stage(initialStage).probability),
+    close_date: '',
+  };
+}
+
+function saveDeal(values: DealValues, deal: Deal | undefined) {
+  const body = {
+    ...values,
+    organization_id: idOrNull(values.organization_id),
+    contact_id: idOrNull(values.contact_id),
+    value: dollars(values.value),
+    probability: Number(values.probability),
+    close_date: values.close_date || null,
+  };
+  return deal ? api<DealDetail>('PATCH', `/deals/${deal.id}`, body) : api<DealDetail>('POST', '/deals', body);
+}
+
 export function DealForm({ deal, preset, onClose }: Omit<Props, 'open'>) {
   const organizations = useOrganizations();
   const contacts = useContacts();
-  const initialStage = deal?.stage ?? preset?.stage ?? 'new';
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm<DealValues>({
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<DealValues>({
     resolver: zodResolver(dealSchema),
     mode: 'onBlur',
-    defaultValues: {
-      name: deal?.name ?? '',
-      organization_id: String(deal?.organization_id ?? preset?.organization_id ?? ''),
-      contact_id: String(deal?.contact_id ?? preset?.contact_id ?? ''),
-      stage: initialStage,
-      value: deal ? String(deal.value) : '',
-      probability: String(deal?.probability ?? stage(initialStage).probability),
-      close_date: deal?.close_date ?? '',
-    },
+    defaultValues: dealValues(deal, preset),
   });
-  const save = useChange(
-    (values: DealValues) => {
-      const body = {
-        ...values,
-        organization_id: idOrNull(values.organization_id),
-        contact_id: idOrNull(values.contact_id),
-        value: dollars(values.value),
-        probability: Number(values.probability),
-        close_date: values.close_date || null,
-      };
-      return deal ? api<DealDetail>('PATCH', `/deals/${deal.id}`, body) : api<DealDetail>('POST', '/deals', body);
-    },
-    deal ? 'Deal saved' : 'Deal added',
-  );
+  const save = useChange((values: DealValues) => saveDeal(values, deal), deal ? 'Deal saved' : 'Deal added');
+  const focusFirst = useAutoFocus<HTMLInputElement>();
   const submit = handleSubmit((values) => save.mutate(values, { onSuccess: onClose }));
   const stageField = register('stage', {
     onChange: (e) => setValue('probability', String(stage(e.target.value as StageKey).probability)),
@@ -69,13 +91,17 @@ export function DealForm({ deal, preset, onClose }: Omit<Props, 'open'>) {
 
   return (
     <form className="form" onSubmit={submit} noValidate>
-      <Field label="Name" required error={errors.name}>{(p) => <Input {...p} {...register('name')} autoFocus />}</Field>
+      <Field label="Name" required error={errors.name}>
+        {(p) => <Input {...p} {...focusFirst(register('name'))} />}
+      </Field>
       <Field label="Organization" error={errors.organization_id}>
         {(p) => (
           <Select {...p} {...register('organization_id')}>
             <option value="">No organization</option>
             {organizations.data?.map((o) => (
-              <option key={o.id} value={o.id}>{o.name}</option>
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
             ))}
           </Select>
         )}
@@ -97,18 +123,27 @@ export function DealForm({ deal, preset, onClose }: Omit<Props, 'open'>) {
           {(p) => (
             <Select {...p} {...stageField}>
               {STAGES.map((s) => (
-                <option key={s.key} value={s.key}>{s.name}</option>
+                <option key={s.key} value={s.key}>
+                  {s.name}
+                </option>
               ))}
             </Select>
           )}
         </Field>
-        <Field label="Close date" error={errors.close_date}>{(p) => <Input {...p} type="date" {...register('close_date')} />}</Field>
+        <Field label="Close date" error={errors.close_date}>
+          {(p) => <Input {...p} type="date" {...register('close_date')} />}
+        </Field>
       </div>
       <div className="form-row">
         <Field label="Value in dollars" required error={errors.value}>
           {(p) => <Input {...p} inputMode="decimal" placeholder="12500" {...register('value')} />}
         </Field>
-        <Field label="Probability of close (%)" required error={errors.probability} help={errors.probability ? undefined : 'Set by the stage'}>
+        <Field
+          label="Probability of close (%)"
+          required
+          error={errors.probability}
+          help={errors.probability ? undefined : 'Set by the stage'}
+        >
           {(p) => <Input {...p} inputMode="numeric" {...register('probability')} />}
         </Field>
       </div>

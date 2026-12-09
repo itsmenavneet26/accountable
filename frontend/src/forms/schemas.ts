@@ -17,7 +17,10 @@ export const organizationSchema = z.object({
 export const contactSchema = z.object({
   first_name: text,
   last_name: required('Enter the last name.'),
-  email: text.refine((v) => v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Enter an email address like name@company.com.'),
+  email: text.refine(
+    (v) => v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    'Enter an email address like name@company.com.',
+  ),
   phone: text,
   job_title: text,
   organization_id: optionalId,
@@ -31,7 +34,10 @@ export const dealSchema = z.object({
   stage: z.enum(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']),
   value: text
     .min(1, 'Enter the value in dollars, or 0.')
-    .refine((v) => v === '' || (Number.isFinite(dollars(v)) && dollars(v) >= 0), 'Enter a value of zero or more, like 12500.')
+    .refine(
+      (v) => v === '' || (Number.isFinite(dollars(v)) && dollars(v) >= 0),
+      'Enter a value of zero or more, like 12500.',
+    )
     .refine((v) => !(dollars(v) >= MAX_VALUE), 'Enter a value under 1,000,000,000,000.'),
   probability: text.refine((v) => /^\d{1,3}$/.test(v) && Number(v) <= 100, 'Enter a whole number from 0 to 100.'),
   close_date: text,

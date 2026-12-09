@@ -55,6 +55,7 @@ def test_moving_to_won_without_a_date_still_uses_today(client):
 
 def test_requests_for_other_hosts_are_refused(client):
     from accountable.main import app
+
     with TestClient(app, base_url="http://evil.example") as other:
         assert other.get("/api/health").status_code == 400
     assert client.get("/api/health").status_code == 200

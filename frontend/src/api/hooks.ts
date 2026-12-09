@@ -6,18 +6,31 @@ import { moveCard } from '../lib/board';
 import { stage, type StageKey } from '../lib/stages';
 import { api } from './client';
 import type {
-  Board, Clock, Contact, ContactDetail, Dashboard, Deal, DealDetail, Entry, Impact, Organization,
+  Board,
+  Clock,
+  Contact,
+  ContactDetail,
+  Dashboard,
+  Deal,
+  DealDetail,
+  Entry,
+  Impact,
+  Organization,
   OrganizationDetail,
 } from './types';
 
 export type RecordKind = 'organizations' | 'contacts' | 'deals';
 
-export const useOrganizations = () => useQuery({ queryKey: ['organizations'], queryFn: () => api<Organization[]>('GET', '/organizations') });
-export const useContacts = () => useQuery({ queryKey: ['contacts'], queryFn: () => api<Contact[]>('GET', '/contacts') });
+export const useOrganizations = () =>
+  useQuery({ queryKey: ['organizations'], queryFn: () => api<Organization[]>('GET', '/organizations') });
+export const useContacts = () =>
+  useQuery({ queryKey: ['contacts'], queryFn: () => api<Contact[]>('GET', '/contacts') });
 export const useDeals = () => useQuery({ queryKey: ['deals'], queryFn: () => api<Deal[]>('GET', '/deals') });
 export const usePipeline = () => useQuery({ queryKey: ['pipeline'], queryFn: () => api<Board>('GET', '/pipeline') });
-export const useDashboard = () => useQuery({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('GET', '/dashboard') });
-export const useClock = () => useQuery({ queryKey: ['clock'], queryFn: () => api<Clock>('GET', '/clock'), staleTime: 60_000 });
+export const useDashboard = () =>
+  useQuery({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('GET', '/dashboard') });
+export const useClock = () =>
+  useQuery({ queryKey: ['clock'], queryFn: () => api<Clock>('GET', '/clock'), staleTime: 60_000 });
 
 export const useOrganization = (id: number) =>
   useQuery({ queryKey: ['organizations', id], queryFn: () => api<OrganizationDetail>('GET', `/organizations/${id}`) });
@@ -59,7 +72,11 @@ export function useChange<TInput, TResult = unknown>(
 
 export function useDelete(kind: RecordKind, label: string) {
   // The deleted record's own queries would only find it gone, so they aren't refetched.
-  return useChange((id: number) => api<void>('DELETE', `/${kind}/${id}`), `${label} deleted`, (key, id) => key[0] === kind && key[1] === id);
+  return useChange(
+    (id: number) => api<void>('DELETE', `/${kind}/${id}`),
+    `${label} deleted`,
+    (key, id) => key[0] === kind && key[1] === id,
+  );
 }
 
 export function useMarkDone() {

@@ -18,8 +18,10 @@ def test_organizations_crud_and_counts(client):
 
 def test_contacts_crud(client):
     o = org(client)
-    c = client.post("/api/contacts", json={"first_name": "Dana", "last_name": "Whitfield", "email": "dana@acme.com",
-                                           "organization_id": o["id"]}).json()
+    c = client.post(
+        "/api/contacts",
+        json={"first_name": "Dana", "last_name": "Whitfield", "email": "dana@acme.com", "organization_id": o["id"]},
+    ).json()
     assert c["name"] == "Dana Whitfield" and c["status"] == "lead" and c["organization_name"] == "Acme Ltd"
     updated = client.patch(f"/api/contacts/{c['id']}", json={"status": "qualified", "organization_id": None}).json()
     assert updated["status"] == "qualified" and updated["organization_id"] is None
@@ -42,8 +44,9 @@ def test_activities_crud(client):
     c = contact(client)
     a = log(client, "Intro call", contact_id=c["id"])
     assert a["kind"] == "call" and a["occurred_at"].startswith("2026-12-04")
-    edited = client.patch(f"/api/activities/{a['id']}", json={"description": "Intro call, went well",
-                                                              "follow_up_date": "2026-12-01"}).json()
+    edited = client.patch(
+        f"/api/activities/{a['id']}", json={"description": "Intro call, went well", "follow_up_date": "2026-12-01"}
+    ).json()
     assert edited["follow_up_state"] == "overdue" and edited["follow_up_days"] == -3
     done = client.patch(f"/api/activities/{a['id']}", json={"follow_up_done": True}).json()
     assert done["follow_up_state"] == "done"
@@ -51,17 +54,20 @@ def test_activities_crud(client):
     assert client.get(f"/api/contacts/{c['id']}").json()["timeline"] == []
 
 
-@pytest.mark.parametrize("path,body,message", [
-    ("/api/organizations", {"name": "  "}, "Name is required."),
-    ("/api/contacts", {"first_name": "Jo"}, "Last name is required."),
-    ("/api/contacts", {"last_name": "Smith", "email": "not-an-email"}, "Email: Enter an email address"),
-    ("/api/contacts", {"last_name": "Smith", "status": "vip"}, "Status must be one of"),
-    ("/api/deals", {"name": "X", "value": -1}, "Value must be zero or more."),
-    ("/api/deals", {"name": "X", "value": 1, "probability": 101}, "Probability must be a whole number"),
-    ("/api/deals", {"name": "X", "value": 1, "stage": "maybe"}, "Stage must be one of"),
-    ("/api/deals", {"value": 1}, "Name is required."),
-    ("/api/activities", {"kind": "call", "description": ""}, "Description is required."),
-])
+@pytest.mark.parametrize(
+    "path,body,message",
+    [
+        ("/api/organizations", {"name": "  "}, "Name is required."),
+        ("/api/contacts", {"first_name": "Jo"}, "Last name is required."),
+        ("/api/contacts", {"last_name": "Smith", "email": "not-an-email"}, "Email: Enter an email address"),
+        ("/api/contacts", {"last_name": "Smith", "status": "vip"}, "Status must be one of"),
+        ("/api/deals", {"name": "X", "value": -1}, "Value must be zero or more."),
+        ("/api/deals", {"name": "X", "value": 1, "probability": 101}, "Probability must be a whole number"),
+        ("/api/deals", {"name": "X", "value": 1, "stage": "maybe"}, "Stage must be one of"),
+        ("/api/deals", {"value": 1}, "Name is required."),
+        ("/api/activities", {"kind": "call", "description": ""}, "Description is required."),
+    ],
+)
 def test_invalid_values_return_422_with_plain_messages(client, path, body, message):
     response = client.post(path, json=body)
     assert response.status_code == 422
@@ -99,6 +105,7 @@ def test_stage_change_entries_cant_be_edited_or_deleted(client):
 
 def test_writes_mark_the_data_as_changed(client, engine):
     from accountable.db import has_changed
+
     client.get("/api/organizations")
     with engine.connect() as conn:
         assert not has_changed(conn)
@@ -116,8 +123,10 @@ def test_changes_survive_a_restart(client):
     log(client, "Kept call", deal_id=d["id"])
 
     from accountable import db
+
     db._engine_for.cache_clear()
     from accountable.main import app
+
     with TestClient(app) as fresh:
         assert fresh.get(f"/api/organizations/{o['id']}").json()["name"] == "Kept Ltd"
         kept = fresh.get(f"/api/deals/{d['id']}").json()

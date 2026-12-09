@@ -19,7 +19,7 @@ def test_late_only_for_open_deals_past_their_close_date():
 
 
 def test_follow_up_states():
-    day = lambda n: TODAY + timedelta(days=n)  # noqa: E731
+    day = lambda n: TODAY + timedelta(days=n)
     assert rules.follow_up_state(None, False, TODAY) is None
     assert rules.follow_up_state(day(-1), False, TODAY) == "overdue"
     assert rules.follow_up_state(day(0), False, TODAY) == "today"

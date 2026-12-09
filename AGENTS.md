@@ -14,9 +14,22 @@ Read only the current change's folder, the one named after the branch you're on.
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+## Checks
+
+Run `npm run check` before calling any change done, and fix what it finds until it passes. It stops at the first failure:
+
+1. Prettier and ESLint (recommended TypeScript, React Hooks and jsx-a11y rules) for the frontend
+2. `ruff format` and `ruff check` for the backend
+3. A maximum cyclomatic complexity of 15 per function (ESLint `complexity`, ruff `C901`)
+4. `ty` for the backend (`tsc` runs in `npm run test:frontend`)
+5. gitleaks across the working tree and the git history (the git-ignored `.env` is allowed)
+6. `npm test`, with at least 80% unit test coverage for the backend and the frontend
+
+`npm run check:quick` runs the same checks without the end-to-end tests, for a fast loop while working. `npm run format` fixes the formatting. Never weaken a rule to make a check pass; if a rule doesn't suit a case, ask the user first. gitleaks is a separate install (`brew install gitleaks`).
+
 ## Testing
 
-Run `npm test` before calling any change done. It runs every test and stops with a failure if any fails:
+`npm test` runs every test and stops with a failure if any fails:
 
 1. `npm run test:backend`: the pytest unit and API tests in `backend/tests/`
 2. `npm run test:frontend`: the TypeScript check and the Vitest unit tests in `frontend/src/`

@@ -5,17 +5,25 @@ import { vi } from 'vitest';
 import { renderApp } from '../test/render';
 import { DataTable } from './DataTable';
 
-interface Row { id: number; name: string; value: number }
+interface Row {
+  id: number;
+  name: string;
+  value: number;
+}
 const rows: Row[] = [
   { id: 1, name: 'Beta', value: 300 },
   { id: 2, name: 'Alpha', value: 100 },
   { id: 3, name: 'Gamma', value: 200 },
 ];
-const columns: ColumnDef<Row, any>[] = [
+const columns: ColumnDef<Row, unknown>[] = [
   { accessorKey: 'name', header: 'Name' },
   { accessorKey: 'value', header: 'Value', meta: { numeric: true } },
 ];
-const names = () => within(screen.getByRole('table')).getAllByRole('row').slice(1).map((r) => r.firstChild!.textContent);
+const names = () =>
+  within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => r.firstChild?.textContent);
 
 function setup(onOpen = vi.fn()) {
   renderApp(<DataTable label="Things" searchLabel="Search things" data={rows} columns={columns} onOpen={onOpen} />);
@@ -44,7 +52,10 @@ test('clicking a heading sorts, and clicking again reverses', async () => {
 test('numbers sort as numbers', async () => {
   setup();
   await userEvent.click(screen.getByRole('button', { name: /Value/ }));
-  const values = within(screen.getByRole('table')).getAllByRole('row').slice(1).map((r) => r.lastChild!.textContent);
+  const values = within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => r.lastChild?.textContent);
   expect(values).toEqual(['300', '200', '100']);
 });
 
@@ -62,4 +73,51 @@ test('/ focuses the search box', async () => {
   setup();
   await userEvent.keyboard('/');
   expect(screen.getByRole('searchbox')).toHaveFocus();
+});
+
+test('row actions and the toolbar show, and an action does not open the row', async () => {
+  const onOpen = vi.fn();
+  const onAction = vi.fn();
+  renderApp(
+    <DataTable
+      label="Things"
+      searchLabel="Search things"
+      data={rows}
+      columns={columns}
+      onOpen={onOpen}
+      toolbar={<button>Add thing</button>}
+      actions={(row) => <button onClick={() => onAction(row)}>Edit {row.name}</button>}
+    />,
+  );
+  expect(screen.getByRole('button', { name: 'Add thing' })).toBeInTheDocument();
+  expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
+  const edit = screen.getByRole('button', { name: 'Edit Alpha' });
+  await userEvent.click(edit);
+  fireEvent.keyDown(edit, { key: 'Enter' });
+  expect(onAction).toHaveBeenCalledWith(rows[1]);
+  expect(onOpen).not.toHaveBeenCalled();
+});
+
+test('typing / in the search box types it, and a custom no-matches line shows', async () => {
+  renderApp(
+    <DataTable
+      label="Things"
+      searchLabel="Search things"
+      data={rows}
+      columns={columns}
+      onOpen={vi.fn()}
+      noMatches="No things match."
+    />,
+  );
+  const search = screen.getByRole('searchbox');
+  await userEvent.type(search, 'a/b');
+  expect(search).toHaveValue('a/b');
+  expect(screen.getByText('No things match.')).toBeInTheDocument();
+});
+
+test('a column that cannot sort shows its plain heading', () => {
+  const plain: ColumnDef<Row, unknown>[] = [{ id: 'label', header: 'Label', cell: ({ row }) => row.original.name }];
+  renderApp(<DataTable label="Things" searchLabel="Search things" data={rows} columns={plain} onOpen={vi.fn()} />);
+  expect(screen.getByRole('columnheader', { name: 'Label' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Label' })).not.toBeInTheDocument();
 });

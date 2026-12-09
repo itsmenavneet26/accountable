@@ -1,0 +1,19 @@
+# gitleaks scans the working tree with its default rules. The paths below are
+# git-ignored: .env holds the real keys by design, and the rest are installed
+# packages, caches and test output.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Git-ignored files"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''^\.venv/''',
+  '''(^|/)__pycache__/''',
+  '''^\.(pytest|ruff)_cache/''',
+  '''^(data|test-results|playwright-report|e2e/screens|frontend/coverage|frontend/dist|htmlcov)/''',
+  '''^\.git/''',
+  '''(^|/)\.DS_Store$''',
+  '''^\.claude/settings\.local\.json$''',
+]

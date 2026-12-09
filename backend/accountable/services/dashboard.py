@@ -38,17 +38,25 @@ def dashboard(conn: sa.Connection) -> dict:
 
     revenue = sum(b["revenue"] for b in series.values())
     overdue = conn.execute(
-        sa.select(sa.func.count()).select_from(activities)
+        sa.select(sa.func.count())
+        .select_from(activities)
         .where(activities.c.follow_up_date < today, activities.c.follow_up_done.is_(False))
     ).scalar_one()
 
     recent = [entry(r, today) for r in conn.execute(entries_query().limit(10))]
-    follow_ups = [entry(r, today) for r in conn.execute(
-        entries_query()
-        .where(activities.c.follow_up_date.is_not(None), activities.c.follow_up_done.is_(False),
-               activities.c.follow_up_date <= today + timedelta(days=rules.FOLLOW_UP_DAYS))
-        .order_by(None).order_by(activities.c.follow_up_date, activities.c.id)
-    )]
+    follow_ups = [
+        entry(r, today)
+        for r in conn.execute(
+            entries_query()
+            .where(
+                activities.c.follow_up_date.is_not(None),
+                activities.c.follow_up_done.is_(False),
+                activities.c.follow_up_date <= today + timedelta(days=rules.FOLLOW_UP_DAYS),
+            )
+            .order_by(None)
+            .order_by(activities.c.follow_up_date, activities.c.id)
+        )
+    ]
 
     funnel = []
     previous = None

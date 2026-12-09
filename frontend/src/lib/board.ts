@@ -29,7 +29,13 @@ export function moveCard(board: Board, dealId: number, to: StageKey, index: numb
   const moved =
     from.stage === to
       ? card
-      : { ...card, stage: to, probability, expected: Math.round(card.value * probability) / 100, late: isOpen(to) && card.late };
+      : {
+          ...card,
+          stage: to,
+          probability,
+          expected: Math.round(card.value * probability) / 100,
+          late: isOpen(to) && card.late,
+        };
   const columns = board.columns.map((c) => {
     const deals = c.deals.filter((d) => d.id !== dealId);
     if (c.stage === to) deals.splice(Math.max(0, Math.min(index, deals.length)), 0, moved);

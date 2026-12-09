@@ -16,6 +16,9 @@
     "test:frontend": "node scripts/run.mjs test:frontend",
     "test:e2e": "node scripts/run.mjs test:e2e",
     "test:update-screenshots": "node scripts/run.mjs test:update-screenshots",
+    "check": "node scripts/run.mjs check",
+    "check:quick": "node scripts/run.mjs check:quick",
+    "format": "node scripts/run.mjs format",
     "seed": "node scripts/run.mjs seed",
     "reset:empty": "node scripts/run.mjs reset:empty"
   },
