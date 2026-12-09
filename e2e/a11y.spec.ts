@@ -4,22 +4,29 @@ import { DIALOGS, SCREENS, show } from './screens';
 
 const axe = (page: import('@playwright/test').Page) => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
 
-for (const screen of SCREENS) {
-  test(`no accessibility problems: ${screen.name}`, async ({ page }) => {
-    await show(page, screen.path);
-    const { violations } = await axe(page).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-  });
-}
+// axe, including color contrast, on every screen and dialog in both modes.
+for (const mode of ['light', 'dark'] as const) {
+  test.describe(mode, () => {
+    test.use({ theme: mode });
 
-for (const dialog of DIALOGS) {
-  test(`no accessibility problems: ${dialog.name} dialog`, async ({ page }) => {
-    await show(page, dialog.path);
-    await dialog.open(page);
-    await page.getByRole('dialog').waitFor();
-    await page.waitForTimeout(250);
-    const { violations } = await axe(page).include('[role=dialog]').analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+    for (const screen of SCREENS) {
+      test(`no accessibility problems: ${screen.name}`, async ({ page }) => {
+        await show(page, screen.path);
+        const { violations } = await axe(page).analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+      });
+    }
+
+    for (const dialog of DIALOGS) {
+      test(`no accessibility problems: ${dialog.name} dialog`, async ({ page }) => {
+        await show(page, dialog.path);
+        await dialog.open(page);
+        await page.getByRole('dialog').waitFor();
+        await page.waitForTimeout(250);
+        const { violations } = await axe(page).include('[role=dialog]').analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+      });
+    }
   });
 }
 

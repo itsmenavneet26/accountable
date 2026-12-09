@@ -1,7 +1,9 @@
 /* The brand tokens (brand skill). Components use only these. */
 :root {
+  color-scheme: light;
   --bg: #f0f4f5;
   --surface: #ffffff;
+  --surface-raised: #ffffff; /* dialogs, tooltips, toasts: lifted above the page */
   --surface-sunken: #e6edef;
   --ink: #073b4c;
   --ink-muted: #4f6874;
@@ -16,10 +18,13 @@
   --info-ink: #0b6e8f; /* brand #0E7A9E, darkened to reach 4.5:1 on its badge tint */
   --alert: #ef476f;
   --alert-ink: #c1234b; /* brand #C7254E, darkened to reach 4.5:1 on its badge tint */
+  --destructive: #c1234b; /* the delete button's fill, the same in both modes: --alert with white text is only 3.6:1 */
   --primary-hover: #05c493;
   --on-fill: #073b4c;
   --white: #ffffff;
   --scrim: rgba(7, 59, 76, 0.4);
+  --inverse: #073b4c; /* tooltips and toasts */
+  --on-inverse: #ffffff;
 
   --tint-primary: rgba(6, 214, 160, 0.18);
   --tint-secondary: rgba(255, 193, 69, 0.18);
@@ -48,4 +53,27 @@
 
   --fast: 150ms ease-out;
   --medium: 200ms ease-out;
+}
+
+/* Dark mode: the same tokens with the brand's dark surfaces. Set by index.html and lib/theme.ts.
+   Fills, the text on them and the tints keep their light values. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #04232e;
+  --surface: #000000;
+  --surface-raised: #0a2631;
+  --surface-sunken: #10303b;
+  --ink: #cdd8db;
+  --ink-muted: #8fa6ae;
+  --divider: #1c3c48;
+  --primary-ink: #2ee0b0;
+  --secondary-ink: #ffc145;
+  --tertiary-ink: #f99a7c;
+  --info-ink: #4db6da;
+  --alert-ink: #ff7896;
+  --primary-hover: #2ee0b0;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --inverse: #0a2631;
+  --on-inverse: #cdd8db;
+  --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

@@ -143,7 +143,7 @@ backend/
 frontend/
   src/
     api/                typed fetch functions and TanStack Query hooks
-    lib/                formatting, stages, board logic for the optimistic update
+    lib/                formatting, stages, board logic for the optimistic update, the mode (theme.ts)
     components/         layout, sidebar, table, badge, dialog, form fields, timeline, states
     forms/              organization, contact, deal and activity forms
     pages/              Dashboard, Organizations, Contacts, Deals, Pipeline, and the record pages
@@ -230,7 +230,7 @@ The screens follow mockup B, Focus (`docs/mockups/b-focus/`), and the brand skil
 - **Dialogs**: the add and edit forms, Log activity, and delete confirmation, all 480 px wide.
 - **Stage and status badges** use the brand colors in every place: tables, cards, record pages, dashboard.
 - **Sidebar toggle**: at the foot of the sidebar, a ghost button with a Lucide icon (moon in light mode, sun in dark mode) and the label "Dark mode". It is a toggle button (`aria-pressed` true in dark mode), reachable with Tab and Enter or Space, with its label always visible, so it needs no tooltip. It is not a primary button, so each page keeps its one primary action.
-- **Contrast**: `--info-ink` is #0B6E8F and `--alert-ink` is #C1234B, slightly darker than the brand skill's values, so text on their 18% badge tints reaches 4.5:1. The delete button uses `--alert-ink` as its fill.
+- **Contrast**: `--info-ink` is #0B6E8F and `--alert-ink` is #C1234B, slightly darker than the brand skill's values, so text on their 18% badge tints reaches 4.5:1. The delete button's fill is `--destructive`, the same #C1234B, which stays the same in dark mode so its white text keeps 5.6:1.
 
 ### Dark mode
 
@@ -240,7 +240,7 @@ Dark mode follows the brand skill's dark surfaces: page background #04232E, blac
 |---|---|---|---|
 | `--bg` | #F0F4F5 | #04232E | Brand dark background |
 | `--surface` | #FFFFFF | #000000 | Brand black panels and cards, sidebar, pipeline cards |
-| `--surface-raised` | #FFFFFF | #0A2631 | Dialogs, menus, tooltips, toasts: black would vanish into the scrim, so lifted things are a step lighter instead |
+| `--surface-raised` | #FFFFFF | #0A2631 | Dialogs and chart tooltips: black would vanish into the scrim, so lifted things are a step lighter instead |
 | `--surface-sunken` | #E6EDEF | #10303B | Inputs, table header rows, hover rows, pipeline columns, skeletons |
 | `--ink` | #073B4C | #CDD8DB | Sea Mist. 11.2:1 on `--bg`, 14.4:1 on `--surface` |
 | `--ink-muted` | #4F6874 | #8FA6AE | 5.5:1 on `--surface-sunken`, the darkest place it sits |
@@ -253,9 +253,11 @@ Dark mode follows the brand skill's dark surfaces: page background #04232E, blac
 | `--primary-hover` | #05C493 | #2EE0B0 | Hover lightens on dark |
 | `--scrim` | rgba(7, 59, 76, 0.4) | rgba(0, 0, 0, 0.6) | |
 | `--shadow-lift` | 0 8px 24px rgba(7, 59, 76, 0.12) | 0 8px 24px rgba(0, 0, 0, 0.5) | |
+| `--inverse` | #073B4C | #0A2631 | Tooltips and toasts. In light mode they are Midnight with white text; `--ink` can't be their background in dark mode, where it is Sea Mist |
+| `--on-inverse` | #FFFFFF | #CDD8DB | Text on `--inverse`, 11:1 in dark mode |
 
-- The fills (`--primary`, `--secondary`, `--tertiary`, `--info`, `--alert`), the text on them (`--on-fill` Midnight, `--white`), and the 18% tints keep their light values, so stage and status badges, buttons, chart series and the funnel keep the same colors. Badges are the tint over whatever is under them, with the dark `-ink` text.
-- `--surface-raised` is new and equals `--surface` in light mode, so light mode doesn't change.
+- The fills (`--primary`, `--secondary`, `--tertiary`, `--info`, `--alert`, `--destructive`), the text on them (`--on-fill` Midnight, `--white`), and the 18% tints keep their light values, so stage and status badges, buttons, chart series and the funnel keep the same colors. Badges are the tint over whatever is under them, with the dark `-ink` text.
+- `--surface-raised`, `--inverse` and `--on-inverse` equal the light values used before dark mode (`--surface`, `--ink` and `--white`), so light mode doesn't change.
 - **Contrast in dark mode** meets the same rule as light: 4.5:1 for body and small text. Every `-ink` token reaches at least 4.8:1 on its 18% tint over `--surface-sunken` (the hardest case) and at least 6.5:1 on `--bg`. White on `--info` and `--alert`, and Midnight on the bright fills, are unchanged and keep to the brand's 600-weight rule.
 - **Charts** follow the mode through the tokens: gridlines `--divider`, axis labels `--ink-muted`, the line chart's dot and labels `--surface` and `--primary-ink`, tooltips on `--surface-raised`. The Won stage, drawn in `--primary-ink`, becomes a lighter green.
 

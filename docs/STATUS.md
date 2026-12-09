@@ -91,3 +91,15 @@ npm install
 - A lefthook pre-commit hook (`lefthook.yml`, installed by the root `prepare` script) formats the staged files, then runs lint, types and gitleaks on them, in about 4 seconds. No tests.
 - A Claude Code `Stop` hook runs `npm run check:quick` at the end of each turn and sends any failure back to fix, once (it allows the stop when `stop_hook_active` is set).
 - A Claude Code `PreToolUse` hook blocks any edit to a `.env` file, from the edit tools or the shell.
+
+## Dark mode
+
+Built to `docs/changes/dark-mode/plan.md`, all five phases. Waiting for the user to approve the dark screens before the dark baselines are made.
+
+- `styles/tokens.css` has the dark values under `[data-theme="dark"]`, and three new tokens, `--surface-raised`, `--inverse` and `--on-inverse`, that equal today's values in light mode. The 14 light baselines passed unchanged before the toggle was added.
+- An inline script in `index.html` applies the saved mode before the first paint. `lib/theme.ts` reads, applies and toggles it, and the sidebar has the "Dark mode" toggle at its foot.
+- Found while checking dark mode, and not in the plan: the delete button's fill was `--alert-ink`, which turns pink in dark mode and fails contrast with white text. It now uses a new `--destructive` fill (#C1234B in both modes). The spec records it.
+- Found too: `e2e/visual.spec.ts` was supposed to skip a screen with no approved baseline, but with Playwright 1.65 a plain run wrote an unapproved one instead (the default `updateSnapshots` is now `"default"`, not `"missing"`). Now only `npm run test:update-screenshots` makes baselines.
+- Tests: `lib/theme.test.ts` and the toggle tests in `Layout.test.tsx`; `e2e/theme.spec.ts` for the toggle, reload, every page, no flash, a bad stored value, keyboard, charts, dialogs and messages, and seed; the brand checks and axe in both modes; and every screenshot comparison again in dark mode (skipped until the dark baselines are approved).
+- The dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
+

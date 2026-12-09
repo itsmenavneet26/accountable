@@ -24,11 +24,29 @@ interface Fixtures {
   consoleErrors: string[];
   /** Set to false for a test that starts from an empty database */
   sampleData: boolean;
+  /** The mode the browser has saved before the page loads. Tests start in light mode with empty local storage. */
+  theme: 'light' | 'dark';
+  savedTheme: void;
 }
 
 /** Every test starts on fresh sample data and fails on any browser console error. */
 export const test = base.extend<Fixtures>({
   sampleData: [true, { option: true }],
+  theme: ['light', { option: true }],
+  savedTheme: [
+    async ({ page, theme }, use) => {
+      // Saved before the first load only, so a test can still toggle and reload.
+      if (theme === 'dark') {
+        await page.addInitScript(() => {
+          if (sessionStorage.getItem('theme-saved')) return;
+          sessionStorage.setItem('theme-saved', '1');
+          localStorage.setItem('accountable-theme', 'dark');
+        });
+      }
+      await use();
+    },
+    { auto: true },
+  ],
   consoleErrors: [
     async ({ page, sampleData }, use) => {
       seed(!sampleData);

@@ -271,7 +271,7 @@
   display: inline-block;
 }
 .chart-tooltip {
-  background: var(--surface);
+  background: var(--surface-raised);
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-lift);
   padding: var(--space-2) var(--space-3);

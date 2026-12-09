@@ -49,9 +49,9 @@
   color: var(--ink);
 }
 .btn-destructive {
-  background: var(--alert-ink);
+  background: var(--destructive);
   color: var(--white);
-} /* --alert with white text is only 3.6:1 */
+}
 .btn-compact {
   height: 32px;
   padding: 0 var(--space-3);
@@ -383,7 +383,7 @@ select.input {
   width: 480px;
   max-height: calc(100vh - 64px);
   overflow-y: auto;
-  background: var(--surface);
+  background: var(--surface-raised);
   border-radius: var(--radius-dialog);
   padding: var(--space-5);
   box-shadow: var(--shadow-lift);
@@ -422,8 +422,8 @@ select.input {
 
 /* Tooltips and toasts */
 .tooltip {
-  background: var(--ink);
-  color: var(--white);
+  background: var(--inverse);
+  color: var(--on-inverse);
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
@@ -436,8 +436,8 @@ select.input {
   align-items: center;
   gap: var(--space-3);
   width: 360px;
-  background: var(--ink);
-  color: var(--white);
+  background: var(--inverse);
+  color: var(--on-inverse);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-lift);

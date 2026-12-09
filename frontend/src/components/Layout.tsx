@@ -1,5 +1,7 @@
-import { Building2, Check, Handshake, Kanban, LayoutDashboard, Users } from 'lucide-react';
+import { Building2, Check, Handshake, Kanban, LayoutDashboard, Moon, Sun, Users } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
+import { useTheme } from '../lib/theme';
+import { Button } from './Button';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -10,6 +12,7 @@ const NAV = [
 ];
 
 export function Sidebar() {
+  const { mode, toggle } = useTheme();
   return (
     <div className="sidebar-wrap">
       <nav className="sidebar" aria-label="Sections">
@@ -25,6 +28,15 @@ export function Sidebar() {
             {label}
           </NavLink>
         ))}
+        <Button
+          variant="ghost"
+          icon={mode === 'dark' ? Sun : Moon}
+          className="theme-toggle"
+          aria-pressed={mode === 'dark'}
+          onClick={toggle}
+        >
+          Dark mode
+        </Button>
       </nav>
     </div>
   );

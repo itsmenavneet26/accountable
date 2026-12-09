@@ -120,6 +120,12 @@ ul {
   gap: var(--space-1);
   position: sticky;
   top: 0;
+  height: 100vh;
+}
+.sidebar .theme-toggle {
+  margin-top: auto;
+  justify-content: flex-start;
+  padding: 0 var(--space-3);
 }
 .brandmark {
   display: flex;
