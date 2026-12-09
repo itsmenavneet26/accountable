@@ -27,6 +27,12 @@ Run `npm run check` before calling any change done, and fix what it finds until 
 
 `npm run check:quick` runs the same checks without the end-to-end tests, for a fast loop while working. `npm run format` fixes the formatting. Never weaken a rule to make a check pass; if a rule doesn't suit a case, ask the user first. gitleaks is a separate install (`brew install gitleaks`).
 
+## Hooks
+
+- **Git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files with Prettier and `ruff format` and stages the result, then runs ESLint, `ruff check`, `tsc`, `ty` and gitleaks on the staged changes. It skips the tests to stay quick.
+- **When you finish a turn** (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick` and, if it fails, sends the failure back to you to fix. It blocks only once, then lets you stop, so it can't loop.
+- **Before any edit** (`.claude/hooks/protect-env.mjs`): blocks writing to `.env` files, through the edit tools or a shell command that names one. `.env.example` is allowed.
+
 ## Testing
 
 `npm test` runs every test and stops with a failure if any fails:

@@ -85,3 +85,9 @@ npm install
 - `npm test` now fails under 80% unit coverage: the backend is at 99% and the frontend at 99.6% statements and 96.7% branches, after 162 new Vitest tests for the API hooks, components, forms and every page.
 - The frontend moved to TypeScript 6.0, because ESLint's TypeScript support doesn't work with 7 yet.
 - What the checks found was fixed without weakening a rule: `any` types, functions over the complexity limit, `autoFocus` replaced by a focus hook, a ref read during render in the pipeline, non-null `!`s, and the backend's lint and type errors. A Contact or Deal form opened before its organization or contact list had loaded showed a blank dropdown instead of the preset choice; `useKeepSelection` re-applies the value once the options arrive, with tests. `.gitattributes` keeps LF line endings so the format checks agree on Windows. Two inline disables remain, each with its reason: the React Compiler warning on TanStack Table's `useReactTable`, and TanStack's `ColumnMeta` augmentation.
+
+## Harness: hooks
+
+- A lefthook pre-commit hook (`lefthook.yml`, installed by the root `prepare` script) formats the staged files, then runs lint, types and gitleaks on them, in about 4 seconds. No tests.
+- A Claude Code `Stop` hook runs `npm run check:quick` at the end of each turn and sends any failure back to fix, once (it allows the stop when `stop_hook_active` is set).
+- A Claude Code `PreToolUse` hook blocks any edit to a `.env` file, from the edit tools or the shell.
