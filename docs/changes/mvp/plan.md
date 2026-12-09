@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds the MVP described in `docs/intent.md` and specified in `docs/spec.md`, on the stack in `docs/TECH_STACK.md`, with the look of mockup B (`docs/mockups/b-focus/`) and the `brand` skill. Requirement numbers (R1, R42 and so on) refer to `docs/spec.md`.
+This plan builds the MVP described in `docs/changes/mvp/intent.md` and specified in `docs/spec.md`, on the stack in `docs/TECH_STACK.md`, with the look of mockup B (`docs/mockups/b-focus/`) and the `brand` skill. Requirement numbers (R1, R42 and so on) refer to `docs/spec.md`.
 
 Each phase ends with `npm test` passing and `docs/STATUS.md` updated. The end of each phase is a commit point for the user; the building agent leaves the commits to them. A phase doesn't start until the one before it passes.
 
