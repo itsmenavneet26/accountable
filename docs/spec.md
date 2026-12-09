@@ -16,7 +16,7 @@ It has five sections: the Dashboard, Organizations, Contacts, Deals and the Pipe
 
 ### Not in Accountable yet
 
-Sign-in, user accounts or several users sharing the same data; a record of who did what; access from beyond the computer it runs on; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; undo on delete (the confirmation dialog is the safeguard); database migrations (if the tables have to change once real data exists, add Alembic first so it isn't lost).
+Sign-in, user accounts or several users sharing the same data; a record of who did what; access from beyond the computer it runs on; following the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; undo on delete (the confirmation dialog is the safeguard); database migrations (if the tables have to change once real data exists, add Alembic first so it isn't lost).
 
 ## Requirements
 
@@ -31,7 +31,8 @@ Numbered so tests and status updates can point at them.
 - **R5** `npm run seed` resets the database to the sample data. If anything has changed since the last seed or empty, it first asks "This replaces your data with the sample data. Type yes to continue."; `npm run seed -- --yes` skips the question. When there's no terminal to answer in, or nothing arrives on its input within 10 seconds, it stops and says to run it with `--yes`, rather than waiting. This keeps real work from being wiped by mistake.
 - **R5a** `npm run reset:empty` empties the database, after the same kind of confirmation, so real use can start from nothing. The app works with no records: every screen shows its empty state.
 - **R6** `npm test` runs the backend tests, the frontend type check and unit tests, and the end-to-end tests, using a separate database, and fails if any test fails.
-- **R7** Light mode only, laid out for laptop and desktop screens (1280 px wide and up).
+- **R7** Light mode and dark mode, laid out for laptop and desktop screens (1280 px wide and up). Light mode is the default.
+- **R7a Dark mode toggle**: a "Dark mode" button at the foot of the sidebar, on every page, switches between the modes at once, without reloading, across every section, chart, dialog, menu, tooltip, toast and empty, loading and error state. The browser remembers the choice in local storage (key `accountable-theme`, value `light` or `dark`) and opens in it next time, with no flash of the other mode while the page loads. Anything else in that key, or local storage being unavailable, means light mode. The choice belongs to the browser, not the data, so `npm run seed` and `npm run reset:empty` leave it alone. The device's own dark mode setting is not followed.
 - **R8** All money is in US dollars.
 - **R9 Today** is the computer's local date. Late deals, overdue follow-ups and "this month" use it. Sample data is dated relative to the day it was seeded, so after a long gap it looks old until it's seeded again.
 
@@ -146,7 +147,8 @@ frontend/
     components/         layout, sidebar, table, badge, dialog, form fields, timeline, states
     forms/              organization, contact, deal and activity forms
     pages/              Dashboard, Organizations, Contacts, Deals, Pipeline, and the record pages
-    styles/             brand tokens, base, component and page styles
+    styles/             brand tokens (light, and dark under [data-theme="dark"]), base, component and page styles
+  index.html            applies the saved mode before the first paint
 e2e/                    Playwright tests and config
 data/                   the SQLite files (git-ignored)
 ```
@@ -213,6 +215,7 @@ Tables load the whole list once and search and sort in the browser. With the exp
 - **Optimistic updates**: a pipeline move reorders the cards and recalculates the column and board totals in the browser straight away, then replaces them with the server's board. If the request fails, the board goes back and an error toast says so with "Try again". When moves overlap, the board is fetched again once they've all settled, so replies arriving out of order can't leave a card in its old place.
 - **Cache refresh**: after any change, TanStack Query invalidates the lists, record pages, pipeline and dashboard that depend on it, so every screen stays in step.
 - **Toasts** confirm every change in the same words as the action: "Deal added", "Deal moved to Proposal", "Contact deleted".
+- **Mode**: the mode is the `data-theme` attribute on `<html>` (`light` or `dark`). A few lines of inline script in `index.html` read local storage and set it before the stylesheet paints, so a dark-mode user never sees a light flash. The toggle (`lib/theme.ts` and the sidebar) flips the attribute and saves it. Every color comes from the tokens, and charts and stage colors use `var(--token)`, so nothing re-renders to change mode. `color-scheme` follows the mode, so scrollbars and native date pickers match.
 - **Keyboard**: Tab reaches every action, Enter opens a row, Escape closes a dialog, `/` focuses the page's search box.
 - **States**: each list and page has a skeleton while loading, an empty state with an "Add" button, and an error state with "Try again". Each chart has its own empty state.
 
@@ -226,7 +229,35 @@ The screens follow mockup B, Focus (`docs/mockups/b-focus/`), and the brand skil
 - **Pipeline** (header action: "Add deal"). Under the page header, a summary panel shows open pipeline and expected revenue in JetBrains Mono, beside a bar split by the open value in each open stage, in stage colors, with each stage's name and share lined up under its segment. Below it the board: six columns, the four open stages wider and Won and Lost narrower, scrolling sideways inside the board if the window is narrow. Each column sits on `--surface-sunken` with its stage name, a count badge in the stage color, and its total and expected values on separate lines. Open-stage cards follow the brand's pipeline card spec and add the probability beside the value and a thin probability bar in the stage color. Won and Lost cards are compact, one line with the name and the value, and can still be dragged. The drop slot is a `--divider` block, since the column is already sunken. The lifted card tilts during mouse drags only (a tilt confuses keyboard moves). Every column ends with "Add deal".
 - **Dialogs**: the add and edit forms, Log activity, and delete confirmation, all 480 px wide.
 - **Stage and status badges** use the brand colors in every place: tables, cards, record pages, dashboard.
+- **Sidebar toggle**: at the foot of the sidebar, a ghost button with a Lucide icon (moon in light mode, sun in dark mode) and the label "Dark mode". It is a toggle button (`aria-pressed` true in dark mode), reachable with Tab and Enter or Space, with its label always visible, so it needs no tooltip. It is not a primary button, so each page keeps its one primary action.
 - **Contrast**: `--info-ink` is #0B6E8F and `--alert-ink` is #C1234B, slightly darker than the brand skill's values, so text on their 18% badge tints reaches 4.5:1. The delete button uses `--alert-ink` as its fill.
+
+### Dark mode
+
+Dark mode follows the brand skill's dark surfaces: page background #04232E, black panels and cards, Sea Mist ink. It is the light mode's tokens with new values under `[data-theme="dark"]` in `styles/tokens.css`, and nowhere else: no component has its own dark override. Layout, type, spacing, radius, motion and copy are the same in both modes. Light mode is exactly as described above.
+
+| Token | Light | Dark | Notes in dark |
+|---|---|---|---|
+| `--bg` | #F0F4F5 | #04232E | Brand dark background |
+| `--surface` | #FFFFFF | #000000 | Brand black panels and cards, sidebar, pipeline cards |
+| `--surface-raised` | #FFFFFF | #0A2631 | Dialogs, menus, tooltips, toasts: black would vanish into the scrim, so lifted things are a step lighter instead |
+| `--surface-sunken` | #E6EDEF | #10303B | Inputs, table header rows, hover rows, pipeline columns, skeletons |
+| `--ink` | #073B4C | #CDD8DB | Sea Mist. 11.2:1 on `--bg`, 14.4:1 on `--surface` |
+| `--ink-muted` | #4F6874 | #8FA6AE | 5.5:1 on `--surface-sunken`, the darkest place it sits |
+| `--divider` | #DCE5E8 | #1C3C48 | |
+| `--primary-ink` | #057A5A | #2EE0B0 | Sea Green lightened, as the brand asks |
+| `--secondary-ink` | #8A5A00 | #FFC145 | Marigold itself reads on dark |
+| `--tertiary-ink` | #B4472A | #F99A7C | |
+| `--info-ink` | #0B6E8F | #4DB6DA | |
+| `--alert-ink` | #C1234B | #FF7896 | |
+| `--primary-hover` | #05C493 | #2EE0B0 | Hover lightens on dark |
+| `--scrim` | rgba(7, 59, 76, 0.4) | rgba(0, 0, 0, 0.6) | |
+| `--shadow-lift` | 0 8px 24px rgba(7, 59, 76, 0.12) | 0 8px 24px rgba(0, 0, 0, 0.5) | |
+
+- The fills (`--primary`, `--secondary`, `--tertiary`, `--info`, `--alert`), the text on them (`--on-fill` Midnight, `--white`), and the 18% tints keep their light values, so stage and status badges, buttons, chart series and the funnel keep the same colors. Badges are the tint over whatever is under them, with the dark `-ink` text.
+- `--surface-raised` is new and equals `--surface` in light mode, so light mode doesn't change.
+- **Contrast in dark mode** meets the same rule as light: 4.5:1 for body and small text. Every `-ink` token reaches at least 4.8:1 on its 18% tint over `--surface-sunken` (the hardest case) and at least 6.5:1 on `--bg`. White on `--info` and `--alert`, and Midnight on the bright fills, are unchanged and keep to the brand's 600-weight rule.
+- **Charts** follow the mode through the tokens: gridlines `--divider`, axis labels `--ink-muted`, the line chart's dot and labels `--surface` and `--primary-ink`, tooltips on `--surface-raised`. The Won stage, drawn in `--primary-ink`, becomes a lighter green.
 
 ### Formatting
 
@@ -238,5 +269,5 @@ As in the brand skill: `$12,500` in tables and pages, `$12.5k` on cards and char
 
 - **Backend (pytest, `backend/tests/`)**: every rule in `rules.py` and `services/` (probabilities, hand-set probability kept, Won/Lost effects, late, overdue, stage-change entries, positions after moves), the delete effects and impact counts, the API's create, read, update and delete and its errors, timelines, dashboard figures against a small known dataset, the seed (record counts, every stage and status present, some late and some overdue, the confirmation, `--yes` and `--empty`), data surviving a restart, and the 200 ms target.
 - **Frontend (TypeScript check and Vitest, `frontend/src/`)**: formatting helpers (money, dates, percentages), stages, the optimistic board recalculation, form validation, and the shared components.
-- **End to end (Playwright with installed Chrome, `e2e/`)**: on their own ports (8100 and 5273) and database (`data/test-e2e.db`), with a fixed "today". Every record's add, search, sort, edit and delete; the contacts filter; pipeline drags between and within columns, checked after a refresh; timelines and follow-ups; dashboard figures against the API; empty data; a full salesperson's journey; the real `npm run dev`, restart, `seed` and `reset:empty` commands; the brand rules read from the rendered page; mockup B's layout from element positions; accessibility with axe-core; speed budgets; the frontend's stages against the API; and screenshot comparison against baselines a person has approved (macOS only). Any browser console error fails the test.
+- **End to end (Playwright with installed Chrome, `e2e/`)**: on their own ports (8100 and 5273) and database (`data/test-e2e.db`), with a fixed "today". Every record's add, search, sort, edit and delete; the contacts filter; pipeline drags between and within columns, checked after a refresh; timelines and follow-ups; dashboard figures against the API; empty data; a full salesperson's journey; the real `npm run dev`, restart, `seed` and `reset:empty` commands; the brand rules read from the rendered page, in both modes; mockup B's layout from element positions; accessibility with axe-core, in both modes; the dark mode toggle switching every screen and being remembered after a reload; speed budgets; the frontend's stages against the API; and screenshot comparison against baselines a person has approved (macOS only), for every screen, dialog, the empty dashboard and the pipeline mid-drag, in light mode and again in dark mode. Tests start in light mode with empty local storage. Any browser console error fails the test.
 - **CI**: `.github/workflows/ci.yml` has one job, `check`, on Ubuntu, run on every push to any branch. It installs a pinned, checksum-verified gitleaks and scans the working tree and history first, so a leaked secret fails the run straight away, then runs `npm run check` with the runner's Google Chrome. If it fails, it uploads the Playwright HTML report (`playwright-report/`). It has read-only permissions, uses no secrets, and pins actions to commits, except `astral-sh/setup-uv`, which has no major version tags and is pinned to its full release number and installs the latest uv. It skips the screenshot comparison, since fonts render a little differently there.
