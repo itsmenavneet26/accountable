@@ -20,7 +20,7 @@ The MVP is built (all eight phases of `docs/plan.md`) and `npm test` passes. It'
 
 ## Review fixes
 
-The branch was reviewed against `docs/review.md` (bugs, security, and spec and plan). Fixed:
+The branch was reviewed against `docs/REVIEW.md` (bugs, security, and spec and plan). Fixed:
 
 - PATCH on a contact or organization with `null` for a required field returned a 500; the null is now ignored ("leave as it is"). Clearing a contact's organization with `null` still works.
 - Deal values over a trillion, `Infinity` or `NaN` returned a 500; they're now refused with a field error, in the API and in the deal form.
