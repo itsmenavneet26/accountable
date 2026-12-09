@@ -5,6 +5,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 ## Where to find things
 
 - `docs/spec.md`: read this first. It describes the whole product as it stands today, and it is the authority on how the product behaves
+- `docs/STANDARDS.md`: how code is written here. Follow it in every change
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/changes/<branch name>/`: one folder per change, named after its git branch, holding that change's `intent.md` (what the change is for) and `plan.md` (how it gets built)
