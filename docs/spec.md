@@ -125,7 +125,7 @@ browser ──► Vite dev server (frontend/, React + TypeScript)
 package.json            npm workspaces and scripts
 pyproject.toml, uv.lock
 scripts/run.mjs         runs the npm scripts the same way on Mac, Linux and Windows
-.github/workflows/      CI: npm test on Ubuntu, macOS and Windows
+.github/workflows/      CI: npm run check on Ubuntu (ci.yml)
 .mcp.json               the Playwright MCP server, for agents checking the UI in a browser
 backend/
   accountable/
@@ -239,4 +239,4 @@ As in the brand skill: `$12,500` in tables and pages, `$12.5k` on cards and char
 - **Backend (pytest, `backend/tests/`)**: every rule in `rules.py` and `services/` (probabilities, hand-set probability kept, Won/Lost effects, late, overdue, stage-change entries, positions after moves), the delete effects and impact counts, the API's create, read, update and delete and its errors, timelines, dashboard figures against a small known dataset, the seed (record counts, every stage and status present, some late and some overdue, the confirmation, `--yes` and `--empty`), data surviving a restart, and the 200 ms target.
 - **Frontend (TypeScript check and Vitest, `frontend/src/`)**: formatting helpers (money, dates, percentages), stages, the optimistic board recalculation, form validation, and the shared components.
 - **End to end (Playwright with installed Chrome, `e2e/`)**: on their own ports (8100 and 5273) and database (`data/test-e2e.db`), with a fixed "today". Every record's add, search, sort, edit and delete; the contacts filter; pipeline drags between and within columns, checked after a refresh; timelines and follow-ups; dashboard figures against the API; empty data; a full salesperson's journey; the real `npm run dev`, restart, `seed` and `reset:empty` commands; the brand rules read from the rendered page; mockup B's layout from element positions; accessibility with axe-core; speed budgets; the frontend's stages against the API; and screenshot comparison against baselines a person has approved (macOS only). Any browser console error fails the test.
-- **CI** (`.github/workflows/test.yml`) runs `npm test` on Ubuntu, macOS and Windows on every push, with read-only permissions and actions pinned to commits. It skips the screenshot comparison.
+- **CI**: `.github/workflows/ci.yml` has one job, `check`, on Ubuntu, run on every push to any branch. It installs a pinned, checksum-verified gitleaks and scans the working tree and history first, so a leaked secret fails the run straight away, then runs `npm run check` with the runner's Google Chrome. If it fails, it uploads the Playwright HTML report (`playwright-report/`). It has read-only permissions, uses no secrets, and pins actions to commits, except `astral-sh/setup-uv`, which has no major version tags and is pinned to its full release number and installs the latest uv. It skips the screenshot comparison, since fonts render a little differently there.
