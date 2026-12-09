@@ -77,6 +77,8 @@ test('adding a deal starts on the name, takes the preset links, and sends number
   expect(screen.getByLabelText(/Name/)).toHaveFocus();
   expect(await screen.findByRole('option', { name: 'Dana Smith, Acme Ltd' })).toBeInTheDocument();
   expect(screen.getByRole('option', { name: 'Sam Lee' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByLabelText(/Organization/)).toHaveValue('1'));
+  expect(screen.getByLabelText(/Main contact/)).toHaveValue('11');
   expect(screen.getByLabelText(/Stage/)).toHaveValue('new');
 
   await userEvent.type(screen.getByLabelText(/Name/), 'Rollout');

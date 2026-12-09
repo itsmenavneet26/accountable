@@ -9,6 +9,7 @@ import { Field, Input, Select } from '../components/fields';
 import { STATUSES } from '../lib/stages';
 import { contactSchema, idOrNull, type ContactValues } from './schemas';
 import { useAutoFocus } from './useAutoFocus';
+import { useKeepSelection } from './useKeepSelection';
 
 interface Props {
   open: boolean;
@@ -63,12 +64,15 @@ function ContactForm({ contact, organizationId, onClose }: Omit<Props, 'open'>) 
   const {
     register,
     handleSubmit,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
     mode: 'onBlur',
     defaultValues: contactValues(contact, organizationId),
   });
+  useKeepSelection('organization_id', organizations.data, { getValues, setValue });
   const save = useChange(
     (values: ContactValues) => {
       const body = { ...values, organization_id: idOrNull(values.organization_id) };

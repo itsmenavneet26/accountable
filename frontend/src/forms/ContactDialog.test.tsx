@@ -45,6 +45,7 @@ test('adding a contact from an organization starts in that organization, as a le
   expect(screen.getByRole('dialog', { name: 'Add contact' })).toBeInTheDocument();
   expect(screen.getByLabelText(/First name/)).toHaveFocus();
   expect(await screen.findByRole('option', { name: 'Globex' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByLabelText(/Organization/)).toHaveValue('2'));
   expect(screen.getByLabelText(/Status/)).toHaveValue('lead');
 
   await userEvent.type(screen.getByLabelText(/Last name/), 'Jones');

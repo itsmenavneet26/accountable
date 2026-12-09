@@ -9,6 +9,7 @@ import { Field, Input, Select } from '../components/fields';
 import { stage, STAGES, type StageKey } from '../lib/stages';
 import { dealSchema, dollars, idOrNull, type DealValues } from './schemas';
 import { useAutoFocus } from './useAutoFocus';
+import { useKeepSelection } from './useKeepSelection';
 
 interface Props {
   open: boolean;
@@ -75,6 +76,7 @@ export function DealForm({ deal, preset, onClose }: Omit<Props, 'open'>) {
   const {
     register,
     handleSubmit,
+    getValues,
     setValue,
     formState: { errors },
   } = useForm<DealValues>({
@@ -82,6 +84,8 @@ export function DealForm({ deal, preset, onClose }: Omit<Props, 'open'>) {
     mode: 'onBlur',
     defaultValues: dealValues(deal, preset),
   });
+  useKeepSelection('organization_id', organizations.data, { getValues, setValue });
+  useKeepSelection('contact_id', contacts.data, { getValues, setValue });
   const save = useChange((values: DealValues) => saveDeal(values, deal), deal ? 'Deal saved' : 'Deal added');
   const focusFirst = useAutoFocus<HTMLInputElement>();
   const submit = handleSubmit((values) => save.mutate(values, { onSuccess: onClose }));
