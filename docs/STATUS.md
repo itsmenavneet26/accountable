@@ -112,3 +112,12 @@ Review fixes (against `docs/REVIEW.md`):
 - `docs/STANDARDS.md` allows an empty `catch` only where the spec says to ignore a failure (local storage for the mode), with a comment, as the user agreed.
 - Not done: refreshing the light baselines for the toggle. Rewriting them showed differences beyond the sidebar foot (stacked Edit and Delete on the contact page, table columns), which came in on `main` after the baselines were approved and pass within the 1% tolerance. The approved light baselines are kept until the user approves new ones.
 
+
+Harness improved (`docs/IMPROVE.md`):
+
+- Twice on this change a color stayed the same in dark mode: the delete button's fill used `--alert-ink`, and the select arrow had a gray written into a data URL. `frontend/src/styles/colors.test.ts` now fails if a style file other than `tokens.css` writes a color itself, including as `%23` in a data URL. `docs/REVIEW.md` has a new pass, "Both modes", for fills that use text tokens.
+- `docs/IMPROVE.md` has a new step: note one-off mistakes under "Seen once" below, so a repeat can be recognised.
+
+## Seen once
+
+- Three frontend unit tests (Contacts, Deals and Dashboard dialogs and loading) timed out at Vitest's 5 seconds once while the machine was busy, then passed on a rerun.

@@ -11,6 +11,7 @@ Make a separate pass over every change for each of these:
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
 - **Described by spec.md:** flag any code whose behavior `docs/spec.md` doesn't describe.
 - **Follows STANDARDS.md:** the change follows every standard in `docs/STANDARDS.md`.
+- **Both modes:** every color works in light and dark mode. Fills use fill tokens (such as `--destructive`), not text tokens (`--*-ink`), which change in dark mode.
 
 ## Important
 
