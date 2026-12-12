@@ -76,6 +76,6 @@ These run in `npm run check` and must all pass. Fix the code, never weaken a rul
 - Code that `docs/spec.md` doesn't describe, or that's missing what it does describe.
 - Dead code, commented-out code or TODOs without an owner and a reason.
 - Copy-pasted logic that should be shared, and shared abstractions with one caller.
-- Swallowed errors (`except: pass`, empty `catch`).
+- Swallowed errors (`except: pass`, empty `catch`). The one exception is a failure `docs/spec.md` says to ignore, such as local storage being unavailable for the mode, with a comment in the `catch` saying why.
 - Disabling a lint, type or security rule inline without a comment saying why, agreed in review.
 - Magic numbers and strings that belong in a named constant or the stage/brand definitions.

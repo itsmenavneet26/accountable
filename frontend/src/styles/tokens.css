@@ -3,7 +3,7 @@
   color-scheme: light;
   --bg: #f0f4f5;
   --surface: #ffffff;
-  --surface-raised: #ffffff; /* dialogs, tooltips, toasts: lifted above the page */
+  --surface-raised: #ffffff; /* dialogs and chart tooltips: lifted above the page */
   --surface-sunken: #e6edef;
   --ink: #073b4c;
   --ink-muted: #4f6874;
@@ -25,6 +25,8 @@
   --scrim: rgba(7, 59, 76, 0.4);
   --inverse: #073b4c; /* tooltips and toasts */
   --on-inverse: #ffffff;
+  /* The select arrow, drawn in --ink-muted (a data URL can't use a variable) */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234F6874' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --tint-primary: rgba(6, 214, 160, 0.18);
   --tint-secondary: rgba(255, 193, 69, 0.18);
@@ -75,5 +77,6 @@
   --scrim: rgba(0, 0, 0, 0.6);
   --inverse: #0a2631;
   --on-inverse: #cdd8db;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238FA6AE' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

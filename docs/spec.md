@@ -215,7 +215,7 @@ Tables load the whole list once and search and sort in the browser. With the exp
 - **Optimistic updates**: a pipeline move reorders the cards and recalculates the column and board totals in the browser straight away, then replaces them with the server's board. If the request fails, the board goes back and an error toast says so with "Try again". When moves overlap, the board is fetched again once they've all settled, so replies arriving out of order can't leave a card in its old place.
 - **Cache refresh**: after any change, TanStack Query invalidates the lists, record pages, pipeline and dashboard that depend on it, so every screen stays in step.
 - **Toasts** confirm every change in the same words as the action: "Deal added", "Deal moved to Proposal", "Contact deleted".
-- **Mode**: the mode is the `data-theme` attribute on `<html>` (`light` or `dark`). A few lines of inline script in `index.html` read local storage and set it before the stylesheet paints, so a dark-mode user never sees a light flash. The toggle (`lib/theme.ts` and the sidebar) flips the attribute and saves it. Every color comes from the tokens, and charts and stage colors use `var(--token)`, so nothing re-renders to change mode. `color-scheme` follows the mode, so scrollbars and native date pickers match.
+- **Mode**: the mode is the `data-theme` attribute on `<html>` (`light` or `dark`). A few lines of inline script in `index.html` read local storage and set it, and `index.html` links `tokens.css` and `base.css` itself, so they block the first paint, so a dark-mode user never sees a light flash. The toggle (`lib/theme.ts` and the sidebar) flips the attribute and saves it. Every color comes from the tokens, and charts and stage colors use `var(--token)`, so nothing re-renders to change mode. `color-scheme` follows the mode, so scrollbars and native date pickers match.
 - **Keyboard**: Tab reaches every action, Enter opens a row, Escape closes a dialog, `/` focuses the page's search box.
 - **States**: each list and page has a skeleton while loading, an empty state with an "Add" button, and an error state with "Try again". Each chart has its own empty state.
 
@@ -255,6 +255,7 @@ Dark mode follows the brand skill's dark surfaces: page background #04232E, blac
 | `--shadow-lift` | 0 8px 24px rgba(7, 59, 76, 0.12) | 0 8px 24px rgba(0, 0, 0, 0.5) | |
 | `--inverse` | #073B4C | #0A2631 | Tooltips and toasts. In light mode they are Midnight with white text; `--ink` can't be their background in dark mode, where it is Sea Mist |
 | `--on-inverse` | #FFFFFF | #CDD8DB | Text on `--inverse`, 11:1 in dark mode |
+| `--chevron` | arrow in #4F6874 | arrow in #8FA6AE | The select arrow, an SVG data URL drawn in `--ink-muted` (a data URL can't read a variable) |
 
 - The fills (`--primary`, `--secondary`, `--tertiary`, `--info`, `--alert`, `--destructive`), the text on them (`--on-fill` Midnight, `--white`), and the 18% tints keep their light values, so stage and status badges, buttons, chart series and the funnel keep the same colors. Badges are the tint over whatever is under them, with the dark `-ink` text.
 - `--surface-raised`, `--inverse` and `--on-inverse` equal the light values used before dark mode (`--surface`, `--ink` and `--white`), so light mode doesn't change.

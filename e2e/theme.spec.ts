@@ -58,13 +58,11 @@ test.describe('saved dark', () => {
   test.use({ theme: 'dark' });
 
   test('no flash of light mode: dark before the app runs', async ({ page }) => {
-    // The app's code is replaced with nothing, so only the inline script in index.html can set the mode.
-    // In development the stylesheets come through that code, so the test adds them itself, as the build does.
+    // The app's code is replaced with nothing, so only index.html (its inline script and linked styles) is left.
     await page.route(/\/src\/main\.tsx/, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(0);
     expect(await mode(page)).toBe('dark');
-    for (const sheet of ['tokens', 'base']) await page.addStyleTag({ url: `/src/styles/${sheet}.css` });
     expect(await background(page, 'body')).toBe(DARK_BG);
   });
 
@@ -116,11 +114,14 @@ test('the toggle works from the keyboard, with Enter and Space', async ({ page }
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('seeding the data leaves the mode alone', async ({ page }) => {
+test('seed and reset:empty leave the mode alone', async ({ page }) => {
   await open(page, '/');
   await toggle(page).click();
-  seed();
-  await page.reload();
-  expect(await mode(page)).toBe('dark');
-  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+  for (const empty of [false, true]) {
+    seed(empty);
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await mode(page)).toBe('dark');
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+  }
 });

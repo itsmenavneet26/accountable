@@ -18,6 +18,9 @@
         document.documentElement.setAttribute('data-theme', mode);
       })();
     </script>
+    <!-- Linked here, not imported by the app, so they block the first paint: the page is in its mode from the start. -->
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
   </head>
   <body>
     <div id="root"></div>

@@ -94,7 +94,7 @@ npm install
 
 ## Dark mode
 
-Built to `docs/changes/dark-mode/plan.md`, all five phases. Waiting for the user to approve the dark screens before the dark baselines are made.
+Built to `docs/changes/dark-mode/plan.md`, all five phases. The user approved the dark screens and the 14 dark baselines are in `e2e/visual.spec.ts-snapshots/`.
 
 - `styles/tokens.css` has the dark values under `[data-theme="dark"]`, and three new tokens, `--surface-raised`, `--inverse` and `--on-inverse`, that equal today's values in light mode. The 14 light baselines passed unchanged before the toggle was added.
 - An inline script in `index.html` applies the saved mode before the first paint. `lib/theme.ts` reads, applies and toggles it, and the sidebar has the "Dark mode" toggle at its foot.
@@ -102,4 +102,13 @@ Built to `docs/changes/dark-mode/plan.md`, all five phases. Waiting for the user
 - Found too: `e2e/visual.spec.ts` was supposed to skip a screen with no approved baseline, but with Playwright 1.65 a plain run wrote an unapproved one instead (the default `updateSnapshots` is now `"default"`, not `"missing"`). Now only `npm run test:update-screenshots` makes baselines.
 - Tests: `lib/theme.test.ts` and the toggle tests in `Layout.test.tsx`; `e2e/theme.spec.ts` for the toggle, reload, every page, no flash, a bad stored value, keyboard, charts, dialogs and messages, and seed; the brand checks and axe in both modes; and every screenshot comparison again in dark mode (skipped until the dark baselines are approved).
 - The dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
+
+Review fixes (against `docs/REVIEW.md`):
+
+- Dark mode could flash white on load: under `npm run dev`, Vite loads styles through the app's code, so the first frame had no styles. `index.html` now links `tokens.css` and `base.css`, which block the first paint, and the no-flash test checks this with the app's code blocked and nothing added by the test.
+- The select arrow was a data URL with the light muted color hard-coded, so it stayed dark gray in dark mode. It is now the `--chevron` token, with a dark value.
+- The brand check accepted white and Midnight anywhere in dark mode; they are now allowed only as text on fills.
+- The theme test now covers `reset:empty` as well as `seed`.
+- `docs/STANDARDS.md` allows an empty `catch` only where the spec says to ignore a failure (local storage for the mode), with a comment, as the user agreed.
+- Not done: refreshing the light baselines for the toggle. Rewriting them showed differences beyond the sidebar foot (stacked Edit and Delete on the contact page, table columns), which came in on `main` after the baselines were approved and pass within the 1% tolerance. The approved light baselines are kept until the user approves new ones.
 
